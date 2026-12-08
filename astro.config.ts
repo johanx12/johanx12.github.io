@@ -11,6 +11,8 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
+  markdown: { syntaxHighlight: false },
+  security: { csp: true }, // hashes every script/style into a <meta> CSP (GitHub Pages has no headers)
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',
@@ -19,7 +21,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'es', locales: { es: 'es-CO', en: 'en' } },
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => /\/(es|en)\//.test(page), // skip / (redirect) and 404
     }),
   ],
   vite: { plugins: [tailwindcss()] },

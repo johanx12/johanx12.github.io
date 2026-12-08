@@ -72,7 +72,7 @@ export interface TimelineEntry {
   id: string;
   kind: TimelineKind;
   title: Localized;
-  organization: string;
+  organization: Localized;
   description: Localized;
   start: Maybe<string>;          // never invented: null hides the date
   end: Maybe<string>;

@@ -1,0 +1,24 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getLinks, externalLinkAttrs } from '../../lib/content.ts';
+import Icon from '../ui/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const icon = { github: 'code-xml', linkedin: 'briefcase', email: 'mail', brand: 'globe' } as const;
+const list = getLinks();
+---
+<section id="contact" aria-labelledby="contact-title" class="section">
+  <h2 id="contact-title" class="section-title">{t('contact.title')}</h2>
+  <p class="font-display text-3xl uppercase md:text-5xl">{t('contact.lead')}</p>
+  {list.length ? (
+    <ul class="mt-8 flex flex-wrap gap-3">
+      {list.map((l) => (
+        <li><a data-testid="contact-link" class="btn btn-ghost" href={l.href} {...externalLinkAttrs(l.href)}>
+          <Icon name={icon[l.kind]} size={18} />{l.label}{!l.href.startsWith('mailto:') && <span class="sr-only"> {t('a11y.external')}</span>}
+        </a></li>
+      ))}
+    </ul>
+  ) : <p class="mt-6 text-muted">{t('contact.pending')}</p>}
+</section>

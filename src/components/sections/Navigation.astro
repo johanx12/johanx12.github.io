@@ -1,0 +1,34 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT, navSections, sectionHref, localePath, langs, languages } from '../../i18n/index.ts';
+import Icon from '../ui/Icon.astro';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = useT(lang);
+const other = langs.find((l) => l !== lang)!;
+---
+<header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/90 backdrop-blur">
+  <nav data-testid="nav" aria-label="Main" class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
+    <a href={localePath(lang)} class="font-display text-xl font-extrabold tracking-wide text-snow">J&amp;S <span class="text-violet">DEVWORKS</span></a>
+    <ul class="hidden gap-5 text-sm text-muted lg:flex">
+      {navSections.map((id) => <li><a class="hover:text-violet" href={sectionHref(lang, id)}>{t(`nav.${id}`)}</a></li>)}
+    </ul>
+    <div class="flex items-center gap-3">
+      <a data-testid="lang-switch" data-lang={other} href={localePath(other, path)} hreflang={other} lang={other}
+        class="mono rounded-full border border-white/20 px-3 py-1 text-xs uppercase hover:border-violet hover:text-violet"
+        ><span aria-hidden="true">{lang.toUpperCase()} / <strong>{other.toUpperCase()}</strong></span><span class="sr-only">{t('a11y.langSwitch')}: {languages[other]}</span></a>
+      <details class="relative lg:hidden">
+        <summary class="cursor-pointer list-none rounded p-1" aria-label={t('a11y.menu')}><Icon name="menu" /></summary>
+        <ul class="absolute right-0 mt-3 w-56 space-y-1 rounded-xl border border-white/10 bg-graphite p-3 text-sm">
+          {navSections.map((id) => <li><a class="block rounded px-3 py-2 hover:bg-white/5" href={sectionHref(lang, id)}>{t(`nav.${id}`)}</a></li>)}
+        </ul>
+      </details>
+    </div>
+  </nav>
+</header>
+<script>
+  // Persist explicit language choice; "/" reads it.
+  document.querySelectorAll<HTMLAnchorElement>('[data-testid="lang-switch"]').forEach((a) =>
+    a.addEventListener('click', () => { try { localStorage.setItem('lang', a.dataset.lang ?? ''); } catch {} }));
+  document.querySelectorAll('details a').forEach((a) => a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')));
+</script>

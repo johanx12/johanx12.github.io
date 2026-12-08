@@ -1,0 +1,16 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getProfile } from '../../lib/content.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const m = getProfile().manifesto;
+---
+<section id="philosophy" aria-labelledby="philosophy-title" class="bg-purple/15">
+  <div class="section text-center">
+    <h2 id="philosophy-title" class="mono mb-6 text-sm tracking-widest text-violet">{t('philosophy.title')}</h2>
+    <p class="font-display text-[clamp(2.5rem,8vw,6rem)] font-extrabold uppercase leading-none">{m.lines.map((l) => <span class="block">{l}</span>)}</p>
+    <p class="mx-auto mt-6 max-w-2xl text-muted">{m.explanation[lang]}</p>
+  </div>
+</section>

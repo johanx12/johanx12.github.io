@@ -1,0 +1,20 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getProfile } from '../../lib/content.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = getProfile();
+---
+<section id="about" aria-labelledby="about-title" class="section grid gap-10 md:grid-cols-[1fr_2fr]">
+  <div>
+    <h2 id="about-title" class="section-title">{t('about.title')}</h2>
+    <dl class="mono space-y-2 text-sm text-muted">
+      <div><dt class="inline text-violet">{t('about.country')}: </dt><dd class="inline">{p.country[lang]}</dd></div>
+      {p.languages.map((l) => <div><dt class="inline text-violet">{l.name[lang]}: </dt><dd class="inline">{l.level[lang]}</dd></div>)}
+      {p.availability && <div><dt class="inline text-violet">status: </dt><dd class="inline">{p.availability[lang]}</dd></div>}
+    </dl>
+  </div>
+  <div class="space-y-5 text-lg leading-relaxed text-snow/90">{p.about[lang].map((para) => <p>{para}</p>)}</div>
+</section>

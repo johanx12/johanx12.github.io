@@ -1,0 +1,22 @@
+---
+import '../styles/global.css';
+import type { Lang } from '../types/content.ts';
+import SeoHead from '../components/seo/SeoHead.astro';
+import Navigation from '../components/sections/Navigation.astro';
+import Footer from '../components/sections/Footer.astro';
+import { useT } from '../i18n/index.ts';
+
+interface Props { lang: Lang; title?: string; description?: string; path: string; noindex?: boolean; image?: string | null }
+const { lang, path } = Astro.props;
+const t = useT(lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head><SeoHead {...Astro.props} /></head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-snow focus:px-4 focus:py-2 focus:text-obsidian">{t('a11y.skip')}</a>
+    <Navigation lang={lang} path={path} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer lang={lang} path={path} />
+  </body>
+</html>

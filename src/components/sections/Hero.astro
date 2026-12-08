@@ -1,0 +1,44 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT, sectionHref, assetPath } from '../../i18n/index.ts';
+import { getProfile, getCvUrl } from '../../lib/content.ts';
+import Icon from '../ui/Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = getProfile();
+---
+<section id="home" aria-labelledby="home-title" class="relative overflow-clip">
+  <div class="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-purple/30 blur-3xl" aria-hidden="true"></div>
+  <div class="section relative grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
+    <div>
+      <p class="mono mb-6 text-sm text-violet">&gt; {p.title[lang]}</p>
+      <h1 id="home-title" class="text-[clamp(3rem,12vw,9rem)]" data-hero-anim>
+        <span class="block text-violet">Johan</span><span class="block">Ortega</span>
+      </h1>
+      <p class="mt-6 font-display text-2xl uppercase tracking-wide md:text-4xl" data-hero-anim>{p.headline}</p>
+      <p class="mt-4 max-w-xl text-lg text-muted" data-hero-anim>{p.description[lang]}</p>
+      <div class="mt-8 flex flex-wrap gap-3" data-hero-anim>
+        <a data-testid="hero-cta-projects" class="btn btn-primary" href={sectionHref(lang, 'projects')}>{t('hero.viewProjects')}<Icon name="arrow-up-right" size={18} /></a>
+        <a data-testid="cv-download" class="btn btn-ghost" href={getCvUrl(lang)} download>{t('hero.downloadCv')}<Icon name="download" size={18} /></a>
+        <a data-testid="hero-cta-contact" class="btn btn-ghost" href={sectionHref(lang, 'contact')}>{t('hero.contact')}</a>
+      </div>
+    </div>
+    {p.photo ? (
+      <img src={assetPath(p.photo.src)} alt={p.photo.alt[lang]} width={p.photo.width} height={p.photo.height}
+        fetchpriority="high" class="w-full rounded-3xl object-cover" />
+    ) : (
+      <div aria-hidden="true" class="mono hidden rounded-2xl border border-white/10 bg-graphite/80 p-6 text-sm text-muted md:block">
+        <p><span class="text-violet">$</span> whoami</p><p class="text-snow">{p.name}</p>
+        <p class="mt-3"><span class="text-violet">$</span> cat stack.txt</p><p class="text-snow">full-stack · ai · automation</p>
+        <p class="mt-3"><span class="text-violet">$</span> echo $BRAND</p><p class="text-snow">{p.brand.name}</p>
+      </div>
+    )}
+  </div>
+</section>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    import('gsap').then(({ gsap }) =>
+      gsap.from('[data-hero-anim]', { y: 24, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' }));
+  }
+</script>

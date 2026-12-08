@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langs, useT, sectionHref, assetPath } from '../../../i18n/index.ts';
+import { getProjects, getTechName, externalLinkAttrs } from '../../../lib/content.ts';
+import type { Lang, Project } from '../../../types/content.ts';
+
+// Only public projects get a route: private/pending never exist in dist/.
+export const getStaticPaths = () =>
+  langs.flatMap((lang) => getProjects().map((project) => ({ params: { lang, slug: project.slug }, props: { project } })));
+const lang = Astro.params.lang as Lang;
+const { project: p } = Astro.props as { project: Project };
+const t = useT(lang);
+const linksOut = [[t('projects.repository'), p.repository], [t('projects.demo'), p.demo]].filter((x): x is [string, string] => !!x[1]);
+---
+<BaseLayout lang={lang} path={`projects/${p.slug}`} title={p.name} description={p.description[lang]} image={p.image?.src ?? null}>
+  <article class="section max-w-3xl">
+    <a href={sectionHref(lang, 'projects')} class="text-sm text-violet hover:underline">← {t('projects.back')}</a>
+    <p class="mono mt-8 text-xs uppercase text-violet">{t(`projects.status.${p.status}`)}{p.date && ` · ${p.date}`}</p>
+    <h1 class="mt-2 text-5xl md:text-7xl">{p.name}</h1>
+    <p class="mt-6 text-xl text-muted">{p.description[lang]}</p>
+    {p.image && <img src={assetPath(p.image.src)} alt={p.image.alt[lang]} width={p.image.width} height={p.image.height} class="mt-8 rounded-xl" />}
+    {p.problem && <section class="mt-10"><h2 class="text-3xl text-violet">{t('projects.problem')}</h2><p class="mt-3">{p.problem[lang]}</p></section>}
+    {p.solution && <section class="mt-10"><h2 class="text-3xl text-violet">{t('projects.solution')}</h2><p class="mt-3">{p.solution[lang]}</p></section>}
+    {p.caseStudy && <section class="mt-10 space-y-4"><h2 class="text-3xl text-violet">{t('projects.caseStudy')}</h2>{p.caseStudy[lang].map((para) => <p>{para}</p>)}</section>}
+    <section class="mt-10"><h2 class="text-3xl text-violet">{t('projects.technologies')}</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">{p.technologies.map((id) => <li class="rounded border border-white/10 px-3 py-1 text-sm">{getTechName(id)}</li>)}</ul></section>
+    {p.gallery.length > 0 && <section class="mt-10"><h2 class="text-3xl text-violet">{t('projects.gallery')}</h2>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">{p.gallery.map((g) => <img src={assetPath(g.src)} alt={g.alt[lang]} width={g.width} height={g.height} loading="lazy" decoding="async" class="rounded-lg" />)}</div></section>}
+    {linksOut.length > 0 && <div class="mt-10 flex gap-3">{linksOut.map(([label, href]) => <a class="btn btn-ghost" href={href} {...externalLinkAttrs(href)}>{label}<span class="sr-only"> {t('a11y.external')}</span></a>)}</div>}
+  </article>
+</BaseLayout>

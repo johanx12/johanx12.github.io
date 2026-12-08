@@ -1,0 +1,18 @@
+---
+import type { Lang, Project } from '../../types/content.ts';
+import { useT, localePath, assetPath } from '../../i18n/index.ts';
+import { getTechName } from '../../lib/content.ts';
+interface Props { project: Project; lang: Lang }
+const { project: p, lang } = Astro.props;
+const t = useT(lang);
+---
+<article data-testid="project-card" class="card group flex flex-col gap-4">
+  {p.image && <img src={assetPath(p.image.src)} alt={p.image.alt[lang]} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" class="rounded-lg" />}
+  <p class="mono text-xs uppercase text-violet">{t(`projects.status.${p.status}`)}{p.date && ` · ${p.date}`}</p>
+  <h3 class="text-3xl">{p.name}</h3>
+  <p class="text-muted">{p.description[lang]}</p>
+  <ul class="flex flex-wrap gap-2 text-xs" aria-label={t('projects.technologies')}>{p.technologies.map((id) => <li class="rounded border border-white/10 px-2 py-1">{getTechName(id)}</li>)}</ul>
+  <a class="mt-auto text-sm font-semibold text-violet underline-offset-4 hover:underline" href={localePath(lang, `projects/${p.slug}`)}>
+    {t('projects.details')}<span class="sr-only">: {p.name}</span> →
+  </a>
+</article>

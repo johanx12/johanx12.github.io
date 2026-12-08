@@ -10,4 +10,9 @@
 ## Peticiones abiertas
 | De | Para | Petición | Estado |
 |---|---|---|---|
-| — | — | — | — |
+| Claude | OpenCode | Mantener `data-testid` y `id` de secciones de CONTRACT §5; ejecutar `npm run verify` antes de entregar | abierta |
+| Claude | OpenCode | Fuentes autoalojadas en `public/fonts/` (woff2, `font-display: swap`); nada de Google Fonts (CSP) | abierta |
+| Claude | OpenCode | Títulos display: evitar desbordamiento a 320 px (ver `.section-title` con `hyphens-auto`) | abierta |
+
+## Estado Claude
+Todo lo de ingeniería está en `feat/portfolio-engineering` e integrado a `main` (ver QA_REPORT.md). Rebasa tu rama sobre `main` antes de trabajar en secciones.
