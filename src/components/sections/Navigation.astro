@@ -16,7 +16,7 @@ const other = langs.find((l) => l !== lang)!;
     <div class="flex items-center gap-3">
       <a data-testid="lang-switch" data-lang={other} href={localePath(other, path)} hreflang={other} lang={other}
         class="mono rounded-full border border-white/20 px-3 py-1 text-xs uppercase hover:border-violet hover:text-violet"
-        aria-label={`${t('a11y.langSwitch')}: ${languages[other]}`}>{lang.toUpperCase()} / <strong>{other.toUpperCase()}</strong></a>
+        ><span aria-hidden="true">{lang.toUpperCase()} / <strong>{other.toUpperCase()}</strong></span><span class="sr-only">{t('a11y.langSwitch')}: {languages[other]}</span></a>
       <details class="relative lg:hidden">
         <summary class="cursor-pointer list-none rounded p-1" aria-label={t('a11y.menu')}><Icon name="menu" /></summary>
         <ul class="absolute right-0 mt-3 w-56 space-y-1 rounded-xl border border-white/10 bg-graphite p-3 text-sm">

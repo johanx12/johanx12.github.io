@@ -14,7 +14,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-  body { @apply bg-obsidian text-snow font-sans antialiased; }
+  body { overflow-x: clip; @apply bg-obsidian text-snow font-sans antialiased; }
   :focus-visible { outline: 3px solid var(--color-violet); outline-offset: 3px; border-radius: 2px; }
   h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.95; font-weight: 800; }
 }
@@ -25,7 +25,7 @@
 }
 
 .section { @apply mx-auto max-w-6xl px-5 py-20 md:px-8; }
-.section-title { @apply mb-10 text-4xl text-violet md:text-6xl; }
+.section-title { @apply mb-10 text-3xl text-violet hyphens-auto break-words sm:text-4xl md:text-6xl; }
 .card { @apply rounded-xl border border-white/10 bg-graphite p-6; }
 .btn { @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors; }
 .btn-primary { @apply bg-purple text-snow hover:bg-violet hover:text-obsidian; }
