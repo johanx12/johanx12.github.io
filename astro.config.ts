@@ -21,7 +21,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'es', locales: { es: 'es-CO', en: 'en' } },
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => /\/(es|en)\//.test(page), // skip / (redirect) and 404
     }),
   ],
   vite: { plugins: [tailwindcss()] },
