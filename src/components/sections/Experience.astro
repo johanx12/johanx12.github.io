@@ -1,0 +1,22 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getTimeline } from '../../lib/content.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<section id="experience" aria-labelledby="experience-title" class="section">
+  <h2 id="experience-title" class="section-title">{t('experience.title')}</h2>
+  <ol class="relative space-y-8 border-l border-purple/60 pl-8">
+    {getTimeline().map((e) => (
+      <li class="relative">
+        <span class="absolute -left-[2.4rem] top-1 h-4 w-4 rounded-full border-2 border-violet bg-obsidian" aria-hidden="true"></span>
+        <p class="mono text-xs uppercase text-violet">{t(`experience.${e.kind}`)}{e.start && ` · ${e.start} — ${e.end ?? t('experience.present')}`}</p>
+        <h3 class="mt-1 text-2xl">{e.title[lang]}</h3>
+        <p class="text-snow/80">{e.organization[lang]}</p>
+        <p class="mt-1 text-sm text-muted">{e.description[lang]}</p>
+      </li>
+    ))}
+  </ol>
+</section>

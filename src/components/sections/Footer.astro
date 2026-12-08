@@ -1,0 +1,21 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT, navSections, sectionHref, localePath, langs, languages } from '../../i18n/index.ts';
+import { getProfile, getLinks, externalLinkAttrs } from '../../lib/content.ts';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = useT(lang);
+const p = getProfile();
+const year = new Date().getFullYear(); // build-time year; CI rebuilds on each deploy
+---
+<footer data-testid="footer" class="border-t border-white/10">
+  <div class="section grid gap-8 py-12 md:grid-cols-3">
+    <div><p class="font-display text-2xl font-extrabold">J&amp;S <span class="text-violet">DEVWORKS</span></p><p class="mono mt-2 text-xs text-muted">{p.brand.tagline}</p><p class="mt-4 text-sm">{p.name} — {p.title[lang]}</p></div>
+    <nav aria-label={t('footer.nav')}><ul class="grid grid-cols-2 gap-2 text-sm text-muted">{navSections.map((id) => <li><a class="hover:text-violet" href={sectionHref(lang, id)}>{t(`nav.${id}`)}</a></li>)}</ul></nav>
+    <div class="space-y-3 text-sm">
+      <ul class="flex gap-3">{langs.map((l) => <li><a href={localePath(l, path)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined} class:list={[l === lang ? 'text-violet' : 'text-muted', 'hover:text-violet']}>{languages[l]}</a></li>)}</ul>
+      {getLinks().length > 0 && <ul class="flex flex-wrap gap-3">{getLinks().map((l) => <li><a class="text-muted hover:text-violet" href={l.href} {...externalLinkAttrs(l.href)}>{l.label}</a></li>)}</ul>}
+      <p class="text-muted">© {year} {p.name} · {p.brand.name}. {t('footer.rights')}</p>
+    </div>
+  </div>
+</footer>

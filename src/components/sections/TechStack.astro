@@ -1,0 +1,43 @@
+---
+import type { Lang, TechLevel } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getTechByCategory, getTechnologies } from '../../lib/content.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const levels = (['daily', 'practical', 'learning'] as TechLevel[]).filter((l) => getTechnologies().some((x) => x.level === l));
+---
+<section id="technologies" aria-labelledby="technologies-title" class="section">
+  <h2 id="technologies-title" class="section-title">{t('tech.title')}</h2>
+  {levels.length > 1 && (
+    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label={t('tech.title')} data-tech-filter>
+      <button type="button" class="btn btn-ghost" aria-pressed="true" data-level="all">{t('tech.filterAll')}</button>
+      {levels.map((l) => <button type="button" class="btn btn-ghost" aria-pressed="false" data-level={l}>{t(`tech.level.${l}`)}</button>)}
+    </div>
+  )}
+  <div class="grid gap-8 md:grid-cols-2">
+    {getTechByCategory().map((g) => (
+      <div><h3 class="mb-4 text-xl text-muted">{t(`tech.cat.${g.category}`)}</h3>
+        <ul class="flex flex-wrap gap-2">
+          {g.items.map((x) => (
+            <li data-testid="tech-item" data-level={x.level} class="rounded-lg border border-white/10 bg-graphite px-3 py-2 text-sm">
+              {x.name} <span class="mono ml-1 text-xs text-violet">· {t(`tech.level.${x.level}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tech-filter]').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-level]');
+      if (!btn) return;
+      group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll<HTMLElement>('[data-testid="tech-item"]').forEach((li) => {
+        li.hidden = btn.dataset.level !== 'all' && li.dataset.level !== btn.dataset.level;
+      });
+    });
+  });
+</script>

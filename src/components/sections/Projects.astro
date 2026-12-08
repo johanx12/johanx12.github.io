@@ -1,0 +1,15 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { useT } from '../../i18n/index.ts';
+import { getFeaturedProjects } from '../../lib/content.ts';
+import ProjectCard from '../ui/ProjectCard.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const list = getFeaturedProjects();
+---
+<section id="projects" aria-labelledby="projects-title" class="section">
+  <h2 id="projects-title" class="section-title">{t('projects.title')}</h2>
+  {list.length ? <div class="grid gap-6 md:grid-cols-2">{list.map((p) => <ProjectCard project={p} lang={lang} />)}</div>
+    : <p class="text-muted">{t('projects.empty')}</p>}
+</section>

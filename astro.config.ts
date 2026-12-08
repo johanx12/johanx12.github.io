@@ -11,6 +11,8 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
+  markdown: { syntaxHighlight: false },
+  security: { csp: true }, // hashes every script/style into a <meta> CSP (GitHub Pages has no headers)
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath } from '../i18n/index.ts';
+import { ui } from '../i18n/ui.ts';
+---
+<BaseLayout lang="es" path="" title="404" noindex>
+  <section class="section text-center">
+    <p class="mono text-violet">error 404</p>
+    <h1 class="mt-4 text-6xl md:text-8xl">{ui.es['404.title']}</h1>
+    <p class="mt-4 text-muted">{ui.es['404.body']}</p>
+    <p lang="en" class="mt-2 text-muted">{ui.en['404.title']} — {ui.en['404.body']}</p>
+    <div class="mt-8 flex justify-center gap-3">
+      <a class="btn btn-primary" href={localePath('es')}>{ui.es['404.back']}</a>
+      <a class="btn btn-ghost" lang="en" href={localePath('en')}>{ui.en['404.back']}</a>
+    </div>
+  </section>
+</BaseLayout>

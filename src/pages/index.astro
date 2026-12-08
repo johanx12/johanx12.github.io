@@ -1,4 +1,27 @@
 ---
-// Base commit placeholder; replaced by the language-detecting redirect.
+import { localePath } from '../i18n/index.ts';
+const es = localePath('es');
+const en = localePath('en');
 ---
-<p>J&S DEVWORKS — work in progress</p>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Johan Ortega — J&S DEVWORKS</title>
+    <link rel="canonical" href={new URL(es, Astro.site).href} />
+    <link rel="alternate" hreflang="es" href={new URL(es, Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(en, Astro.site).href} />
+    <script is:inline define:vars={{ es, en }}>
+      // Saved choice > browser language > Spanish.
+      var saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+      var lang = saved === 'es' || saved === 'en' ? saved : (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+      location.replace(lang === 'es' ? es : en);
+    </script>
+    <style>body{background:#09090b;color:#f5f5f5;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#b66aff}</style>
+  </head>
+  <body>
+    <p><a href={es}>Español</a> · <a href={en}>English</a></p>
+  </body>
+</html>
