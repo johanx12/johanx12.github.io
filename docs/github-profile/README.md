@@ -23,13 +23,14 @@ I'm a Systems Engineering student at Unidades Tecnológicas de Santander (UTS), 
 <!-- Add more as they are validated: Python, Java, PHP, Dart, SQL, Spring Boot, Flask, Flutter, Node.js, PostgreSQL, MySQL, Docker… -->
 
 ### Public projects
-- **J&S DEVWORKS Portfolio** — bilingual static portfolio with typed data, SEO and automated tests. <!-- {{repo link}} -->
+- **J&S DEVWORKS Portfolio** — bilingual static portfolio with typed data, SEO and automated tests. — https://github.com/johanx12/johanx12.github.io
 
 ### Philosophy
 **30 DAYS TO FAIL. THE COUNTDOWN NEVER ENDS.** — build, test, fail fast, improve.
 
 ### Links
-<!-- - Portfolio: {{https://USER.github.io}} -->
+- Portfolio: https://johanx12.github.io/
+- GitHub: https://github.com/johanx12
 <!-- - LinkedIn: {{https://www.linkedin.com/in/...}} -->
 <!-- - Email: {{professional email}} -->
 

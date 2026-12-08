@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // Works for USER.github.io (BASE_PATH=/) and project pages (BASE_PATH=/repo).
-const site = process.env.SITE_URL || 'http://localhost:4321';
+const site = process.env.SITE_URL || 'https://johanx12.github.io';
 const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({

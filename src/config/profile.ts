@@ -40,7 +40,7 @@ export const profile: Profile = {
 
 /** Pending links stay null and are hidden automatically. */
 export const links: SocialLink[] = [
-  { kind: 'github', label: 'GitHub', href: null },
+  { kind: 'github', label: 'GitHub', href: 'https://github.com/johanx12' },
   { kind: 'linkedin', label: 'LinkedIn', href: null },
   { kind: 'email', label: 'Email', href: null },
   { kind: 'brand', label: 'J&S DEVWORKS', href: null },

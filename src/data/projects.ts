@@ -25,8 +25,9 @@ export const projects: Project[] = [
     status: 'in-development',
     image: null,
     gallery: [],
-    repository: null,
-    demo: null,
+    repository: 'https://github.com/johanx12/johanx12.github.io',
+    demo: 'https://johanx12.github.io/',
+
     caseStudy: null,
     date: '2026-12',
     visibility: 'public',

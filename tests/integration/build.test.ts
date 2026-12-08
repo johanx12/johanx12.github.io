@@ -55,10 +55,18 @@ describe('production build', () => {
     for (const f of textFiles) expect(readFileSync(f, 'utf8')).not.toMatch(/(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)/);
   });
 
-  it('blocks indexing while SITE_URL is not a public https URL', () => {
-    if (process.env.SITE_URL?.startsWith('https://')) return;
-    expect(read('robots.txt')).toContain('Disallow: /');
-    expect(read('es/index.html')).toContain('noindex');
+  it('production build is indexable at https://johanx12.github.io/', () => {
+    if (process.env.SITE_URL && process.env.SITE_URL !== 'https://johanx12.github.io') return;
+    expect(read('robots.txt')).toContain('Allow: /');
+    expect(read('robots.txt')).toContain('Sitemap: https://johanx12.github.io/sitemap-index.xml');
+    expect(read('es/index.html')).toContain('content="index, follow"');
+    expect(read('es/index.html')).toContain('<link rel="canonical" href="https://johanx12.github.io/es/">');
+    expect(read('en/index.html')).toContain('hreflang="es" href="https://johanx12.github.io/es/"');
+  });
+  it('confirmed GitHub link is rendered; pending ones are not', () => {
+    const html = read('es/index.html');
+    expect(html).toContain('href="https://github.com/johanx12"');
+    expect(html).not.toMatch(/linkedin\.com|mailto:/);
   });
 
   it('every external link is https/mailto and opens safely', () => {

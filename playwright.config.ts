@@ -4,8 +4,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:4321' },
-  webServer: { command: 'npx astro build && node scripts/serve.ts', url: 'http://localhost:4321/es/', reuseExistingServer: !process.env.CI, timeout: 120_000 },
+  use: { baseURL: 'http://localhost:4391' },
+  webServer: { command: 'npx astro build && PORT=4391 node scripts/serve.ts', url: 'http://localhost:4391/es/', reuseExistingServer: false, timeout: 120_000 },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
