@@ -1,24 +1,346 @@
 ---
+/**
+ * Contact. Contract: sections/Contact.astro · id "contact".
+ * Only confirmed links are rendered; while they are pending the section
+ * shows an honest, designed pending state (no invented channels).
+ */
 import type { Lang } from '../../types/content.ts';
+import { externalLinkAttrs, getLinks, getProfile } from '../../lib/content.ts';
 import { useT } from '../../i18n/index.ts';
-import { getLinks, externalLinkAttrs } from '../../lib/content.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
 import Icon from '../ui/Icon.astro';
-interface Props { lang: Lang }
+
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = useT(lang);
-const icon = { github: 'code-xml', linkedin: 'briefcase', email: 'mail', brand: 'globe' } as const;
-const list = getLinks();
+const p = getProfile();
+const links = getLinks();
+const es = lang === 'es';
+
+const iconByKind = {
+  github: 'code-xml',
+  linkedin: 'briefcase',
+  email: 'mail',
+  brand: 'globe',
+} as const;
 ---
-<section id="contact" aria-labelledby="contact-title" class="section">
-  <h2 id="contact-title" class="section-title">{t('contact.title')}</h2>
-  <p class="font-display text-3xl uppercase md:text-5xl">{t('contact.lead')}</p>
-  {list.length ? (
-    <ul class="mt-8 flex flex-wrap gap-3">
-      {list.map((l) => (
-        <li><a data-testid="contact-link" class="btn btn-ghost" href={l.href} {...externalLinkAttrs(l.href)}>
-          <Icon name={icon[l.kind]} size={18} />{l.label}{!l.href.startsWith('mailto:') && <span class="sr-only"> {t('a11y.external')}</span>}
-        </a></li>
-      ))}
-    </ul>
-  ) : <p class="mt-6 text-muted">{t('contact.pending')}</p>}
+
+<section id="contact" class="contact section" aria-labelledby="contact-title">
+  <div class="shell">
+    <div class="contact__head">
+      <SectionHeader
+        id="contact-title"
+        index="09"
+        kicker={es ? 'Contacto' : 'Contact'}
+        title={t('contact.title')}
+        layout="stack"
+      />
+      <p class="contact__lead display-md" data-reveal>{t('contact.lead')}</p>
+    </div>
+
+    <div class="contact__panel surface" data-reveal>
+      {
+        links.length > 0 ? (
+          <div class="contact__channels" data-reveal>
+            <ul class="contact__links">
+              {links.map((link) => (
+                <li>
+                  <a
+                    class="contact__link"
+                    href={link.href}
+                    data-testid="contact-link"
+                    {...externalLinkAttrs(link.href)}
+                  >
+                    <span class="contact__link-icon">
+                      <Icon name={iconByKind[link.kind]} size={18} />
+                    </span>
+                    <span class="contact__link-label">{link.label}</span>
+                    <span class="contact__link-arrow">
+                      <Icon name="arrow-up-right" size={16} />
+                    </span>
+                    {!link.href.startsWith('mailto:') && (
+                      <span class="sr-only"> {t('a11y.external')}</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="contact__channels-note mono">
+              <Icon name="badge-check" size={13} />
+              {
+                es
+                  ? 'Solo canales verificados. Los demás se añaden cuando existan.'
+                  : 'Verified channels only. The rest are added once they exist.'
+              }
+            </p>
+          </div>
+        ) : (
+          <div class="contact__pending">
+            <span class="contact__pending-icon" aria-hidden="true">
+              <Icon name="lock" size={22} />
+            </span>
+            <div class="contact__pending-copy">
+              <p class="contact__pending-title">{t('contact.pending')}</p>
+              <p class="contact__pending-body">
+                {
+                  es
+                    ? 'Los canales públicos están en verificación. No se muestran enlaces que no existan: cuando estén confirmados aparecerán aquí automáticamente.'
+                    : 'Public channels are being verified. No links that do not exist are shown: once confirmed they will appear here automatically.'
+                }
+              </p>
+            </div>
+            <span class="contact__pending-status mono">{es ? 'PENDIENTE' : 'PENDING'}</span>
+          </div>
+        )
+      }
+
+      <dl class="contact__facts">
+        <div class="contact__fact">
+          <dt class="mono-label">{es ? 'Base' : 'Base'}</dt>
+          <dd>{p.country[lang]} <span class="contact__dot" aria-hidden="true"></span> UTC−5</dd>
+        </div>
+        <div class="contact__fact">
+          <dt class="mono-label">{es ? 'Idiomas' : 'Languages'}</dt>
+          <dd>
+            {
+              p.languages.map((language, i) => (
+                <>
+                  {i > 0 && <span class="contact__sep" aria-hidden="true"> · </span>}
+                  {language.name[lang]} {language.level[lang]}
+                </>
+              ))
+            }
+          </dd>
+        </div>
+        <div class="contact__fact">
+          <dt class="mono-label">{es ? 'Marca' : 'Brand'}</dt>
+          <dd>{p.brand.name}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <p class="contact__note mono" data-reveal>
+      <Icon name="shield-check" size={14} />
+      {
+        es
+          ? 'Sin formularios ni rastreadores. Solo canales directos y verificados.'
+          : 'No forms or trackers. Only direct, verified channels.'
+      }
+    </p>
+  </div>
 </section>
+
+<style>
+  .contact {
+    position: relative;
+  }
+
+  .contact__head {
+    display: grid;
+    gap: 2rem;
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .contact__lead {
+    max-width: 16ch;
+    color: var(--color-editorial);
+  }
+
+  .contact__lead::after {
+    content: ".";
+    color: var(--color-violet);
+  }
+
+  .contact__panel {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.4rem);
+    padding: clamp(1.3rem, 3vw, 2.4rem);
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  .contact__links {
+    display: grid;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .contact__channels-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .contact__channels-note :global(.icon) {
+    color: var(--color-violet);
+  }
+
+  .contact__link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    transition: color 0.3s ease, padding-left 0.4s var(--ease-out-editorial);
+  }
+
+  .contact__link:hover,
+  .contact__link:focus-visible {
+    padding-left: 0.5rem;
+    color: var(--color-violet);
+  }
+
+  .contact__link-icon {
+    display: inline-grid;
+    width: 2.3rem;
+    height: 2.3rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    color: var(--color-violet);
+    flex: none;
+  }
+
+  .contact__link-label {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    text-transform: uppercase;
+  }
+
+  .contact__link-arrow {
+    color: var(--color-dim);
+    transition: transform 0.35s var(--ease-out-editorial), color 0.3s ease;
+  }
+
+  .contact__link:hover .contact__link-arrow {
+    color: var(--color-violet);
+    transform: translate(2px, -2px);
+  }
+
+  .contact__pending {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-bottom: clamp(1rem, 2vw, 1.4rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .contact__pending-icon {
+    display: inline-grid;
+    width: 2.9rem;
+    height: 2.9rem;
+    place-items: center;
+    border: 1px solid rgb(182 106 255 / 0.4);
+    background: rgb(121 40 202 / 0.12);
+    color: var(--color-violet);
+  }
+
+  .contact__pending-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--color-editorial);
+  }
+
+  .contact__pending-body {
+    max-width: 56ch;
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .contact__pending-status {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    color: var(--color-dim);
+  }
+
+  .contact__facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+
+  .contact__fact {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.55rem;
+  }
+
+  .contact__fact + .contact__fact {
+    border-top: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  .contact__fact dd {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-editorial);
+  }
+
+  .contact__dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 0.3rem 0.15rem;
+    border-radius: 50%;
+    background: var(--color-violet);
+  }
+
+  .contact__sep {
+    color: var(--color-dim);
+  }
+
+  .contact__note {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: clamp(1.4rem, 3vw, 2rem);
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .contact__note :global(.icon) {
+    color: var(--color-violet);
+  }
+
+  @media (min-width: 40rem) {
+    .contact__head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .contact__lead {
+      text-align: right;
+    }
+
+    .contact__panel {
+      grid-template-columns: minmax(0, 1.2fr) minmax(14rem, 0.8fr);
+      align-items: start;
+    }
+
+    .contact__pending {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .contact__pending-status {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+    }
+  }
+</style>

@@ -1,20 +1,208 @@
 ---
+/**
+ * Services. Contract: sections/Services.astro · id "services".
+ * Only confirmed services reach this component (filtered in lib/content).
+ */
 import type { Lang } from '../../types/content.ts';
-import { useT } from '../../i18n/index.ts';
 import { getServices } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
 import Icon from '../ui/Icon.astro';
-interface Props { lang: Lang }
+
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = useT(lang);
+const services = getServices();
+const es = lang === 'es';
 ---
-<section id="services" aria-labelledby="services-title" class="section">
-  <h2 id="services-title" class="section-title">{t('services.title')}</h2>
-  <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {getServices().map((s, i) => (
-      <li class="card flex flex-col gap-3">
-        <div class="flex items-center justify-between"><Icon name={s.icon} class="text-violet" /><span class="mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span></div>
-        <h3 class="text-2xl">{s.title[lang]}</h3><p class="text-sm text-muted">{s.description[lang]}</p>
-      </li>
-    ))}
-  </ol>
+
+<section id="services" class="services section" aria-labelledby="services-title">
+  <div class="shell">
+    <div class="services__head">
+      <SectionHeader
+        id="services-title"
+        index="03"
+        kicker={es ? 'Capacidades' : 'Capabilities'}
+        title={t('services.title')}
+        layout="stack"
+        titleClass="services__heading"
+      />
+      <div class="services__aside" data-reveal>
+        <p class="services__lead body-copy">
+          {
+            es
+              ? 'Diseño y construyo el sistema completo, no piezas aisladas. Cada capacidad se integra en un producto coherente.'
+              : 'I design and build the whole system, not isolated pieces. Every capability folds into one coherent product.'
+          }
+        </p>
+        <p class="services__count mono">
+          <span>{String(services.length).padStart(2, '0')}</span>
+          {es ? 'servicios activos' : 'active services'}
+        </p>
+      </div>
+    </div>
+
+    <ol class="services__grid">
+      {
+        services.map((service, i) => (
+          <li class="service surface" data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
+            <span class="service__index mono">{String(i + 1).padStart(2, '0')}</span>
+            <div class="service__head">
+              <span class="service__icon">
+                <Icon name={service.icon} size={22} />
+              </span>
+              <span class="service__tick" aria-hidden="true" />
+            </div>
+            <h3 class="service__title">{service.title[lang]}</h3>
+            <p class="service__description">{service.description[lang]}</p>
+            <span class="service__rule" aria-hidden="true" />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </section>
+
+<style>
+  .services__head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .services__lead {
+    max-width: 40ch;
+  }
+
+  .services__count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .services__count span {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-violet);
+  }
+
+  .services__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-left: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .service {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(1.4rem, 2.6vw, 2rem);
+    border-right: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .service__index {
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    color: var(--color-violet);
+  }
+
+  .service__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .service__icon {
+    display: inline-grid;
+    width: 2.9rem;
+    height: 2.9rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.02);
+    color: var(--color-violet);
+    transition:
+      border-color 0.4s var(--ease-out-editorial),
+      background-color 0.4s var(--ease-out-editorial),
+      transform 0.5s var(--ease-out-editorial);
+  }
+
+  .service:hover .service__icon {
+    border-color: rgb(182 106 255 / 0.55);
+    background: rgb(121 40 202 / 0.16);
+    transform: translateY(-2px);
+  }
+
+  .service__tick {
+    width: 1.6rem;
+    height: 1px;
+    background: rgb(255 255 255 / 0.16);
+    transition: background-color 0.4s ease, width 0.5s var(--ease-out-editorial);
+  }
+
+  .service:hover .service__tick {
+    width: 2.6rem;
+    background: var(--color-violet);
+  }
+
+  .service__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+
+  .service__description {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .service__rule {
+    display: block;
+    width: 100%;
+    height: 1px;
+    margin-top: 0.5rem;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent);
+  }
+
+  @media (min-width: 40rem) {
+    .services__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .services__aside {
+      justify-self: end;
+      max-width: 30ch;
+      text-align: right;
+    }
+
+    .services__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .services__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .service {
+      min-height: 15rem;
+    }
+
+    .service:nth-child(3n + 1) {
+      grid-column: span 1;
+    }
+  }
+</style>

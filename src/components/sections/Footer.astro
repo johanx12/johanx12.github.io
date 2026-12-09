@@ -1,21 +1,383 @@
 ---
+/**
+ * Structured editorial footer.
+ * Contract: sections/Footer.astro — { lang, path }.
+ */
 import type { Lang } from '../../types/content.ts';
-import { useT, navSections, sectionHref, localePath, langs, languages } from '../../i18n/index.ts';
-import { getProfile, getLinks, externalLinkAttrs } from '../../lib/content.ts';
-interface Props { lang: Lang; path: string }
+import { getLinks, getProfile } from '../../lib/content.ts';
+import { localePath, navSections, sectionHref, useT } from '../../i18n/index.ts';
+import LanguageSwitcher from '../ui/LanguageSwitcher.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
 const { lang, path } = Astro.props;
 const t = useT(lang);
-const p = getProfile();
-const year = new Date().getFullYear(); // build-time year; CI rebuilds on each deploy
+const profile = getProfile();
+const links = getLinks();
+const year = new Date().getFullYear();
+
+const labels: Record<(typeof navSections)[number], string> = {
+  home: t('nav.home'),
+  about: t('nav.about'),
+  services: t('nav.services'),
+  technologies: t('nav.technologies'),
+  projects: t('nav.projects'),
+  experience: t('nav.experience'),
+  contact: t('nav.contact'),
+};
+
+const rights = `${year} ${profile.name} · ${profile.brand.name}. ${t('footer.rights')}`;
+const built = lang === 'es' ? 'Diseñado y construido en Colombia' : 'Designed and built in Colombia';
 ---
-<footer data-testid="footer" class="border-t border-white/10">
-  <div class="section grid gap-8 py-12 md:grid-cols-3">
-    <div><p class="font-display text-2xl font-extrabold">J&amp;S <span class="text-violet">DEVWORKS</span></p><p class="mono mt-2 text-xs text-muted">{p.brand.tagline}</p><p class="mt-4 text-sm">{p.name} — {p.title[lang]}</p></div>
-    <nav aria-label={t('footer.nav')}><ul class="grid grid-cols-2 gap-2 text-sm text-muted">{navSections.map((id) => <li><a class="hover:text-violet" href={sectionHref(lang, id)}>{t(`nav.${id}`)}</a></li>)}</ul></nav>
-    <div class="space-y-3 text-sm">
-      <ul class="flex gap-3">{langs.map((l) => <li><a href={localePath(l, path)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined} class:list={[l === lang ? 'text-violet' : 'text-muted', 'hover:text-violet']}>{languages[l]}</a></li>)}</ul>
-      {getLinks().length > 0 && <ul class="flex flex-wrap gap-3">{getLinks().map((l) => <li><a class="text-muted hover:text-violet" href={l.href} {...externalLinkAttrs(l.href)}>{l.label}</a></li>)}</ul>}
-      <p class="text-muted">© {year} {p.name} · {p.brand.name}. {t('footer.rights')}</p>
+
+<footer class="site-footer" data-testid="footer">
+  <div class="shell site-footer__inner">
+    <div class="site-footer__masthead">
+      <div class="site-footer__brand">
+        <span class="mono-label">J&amp;S DEVWORKS / COLOPHON</span>
+        <p class="site-footer__wordmark display-lg">
+          <span>J&amp;S</span>
+          <span class="outline-type">DEVWORKS</span>
+        </p>
+        <p class="site-footer__tagline mono">{profile.brand.tagline}</p>
+      </div>
+      <div class="site-footer__cta">
+        <p class="hand site-footer__hand">{lang === 'es' ? 'Construyamos algo que dure.' : "Let's build something that lasts."}</p>
+        <a class="btn btn--solid" href={sectionHref(lang, 'contact')}>
+          {t('nav.contact')}
+          <Icon name="arrow-up-right" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <div class="site-footer__grid">
+      <nav class="site-footer__col" aria-label={t('footer.nav')}>
+        <p class="mono-label">{lang === 'es' ? 'Mapa' : 'Sitemap'}</p>
+        <ul class="site-footer__nav">
+          {
+            navSections.map((id, i) => (
+              <li>
+                <a href={sectionHref(lang, id)}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                  {labels[id]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <p class="mono-label">{lang === 'es' ? 'Identidad' : 'Identity'}</p>
+        <ul class="site-footer__facts">
+          <li><span class="mono">{profile.name}</span></li>
+          <li>{profile.title[lang]}</li>
+          <li>{profile.country[lang]}</li>
+          <li>{lang === 'es' ? 'Inglés B1' : 'English B1'}</li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <p class="mono-label">{lang === 'es' ? 'Canales' : 'Channels'}</p>
+        {
+          links.length > 0 ? (
+            <>
+              <ul class="site-footer__links">
+                {links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                    >
+                      {link.label}
+                      <Icon name="arrow-up-right" size={13} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p class="site-footer__pending body-copy">
+                {lang === 'es' ? 'Otros canales, próximamente.' : 'More channels coming soon.'}
+              </p>
+            </>
+          ) : (
+            <p class="site-footer__pending body-copy">{t('contact.pending')}</p>
+          )
+        }
+        <a class="site-footer__cv arrow-link" href={`${localePath(lang)}#contact`}>
+          {lang === 'es' ? 'Solicitar CV' : 'Request CV'}
+          <Icon name="arrow-up-right" size={13} />
+        </a>
+      </div>
+
+      <div class="site-footer__col">
+        <p class="mono-label">{lang === 'es' ? 'Sistema' : 'System'}</p>
+        <div class="site-footer__system">
+          <LanguageSwitcher lang={lang} path={path} variant="footer" label={t('a11y.langSwitch')} />
+          <p class="site-footer__clock">
+            <span class="mono" data-clock>--:--</span>
+            <span class="mono-label">UTC−5 / CO</span>
+          </p>
+          <p class="site-footer__built mono">{built}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="mono">{rights}</p>
+      <p class="site-footer__engine mono">ASTRO · TYPESCRIPT · TAILWIND · GSAP</p>
+      <a class="site-footer__top" href="#top" aria-label={lang === 'es' ? 'Volver arriba' : 'Back to top'}>
+        <span class="mono">{lang === 'es' ? 'Arriba' : 'Top'}</span>
+        <Icon name="arrow-up" size={14} />
+      </a>
     </div>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-top: clamp(4rem, 8vw, 7rem);
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background:
+      radial-gradient(46rem 28rem at 12% 110%, rgb(121 40 202 / 0.14), transparent 65%),
+      var(--color-obsidian);
+    overflow: hidden;
+  }
+
+  .site-footer::before {
+    content: "J&S";
+    position: absolute;
+    right: -0.06em;
+    bottom: -0.25em;
+    font-family: var(--font-display);
+    font-size: clamp(14rem, 40vw, 42rem);
+    line-height: 0.7;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.045);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .site-footer__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer__masthead {
+    display: grid;
+    gap: 2.5rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .site-footer__wordmark {
+    display: grid;
+    font-size: clamp(3rem, 10.5vw, 9.5rem);
+    line-height: 0.82;
+  }
+
+  .site-footer__wordmark span {
+    display: block;
+  }
+
+  .site-footer__tagline {
+    font-size: 0.58rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-violet);
+  }
+
+  .site-footer__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+  }
+
+  .site-footer__hand {
+    max-width: 18ch;
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    color: var(--color-soft);
+    transform: rotate(-2deg);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .site-footer__col {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+
+  .site-footer__nav {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+    color: var(--color-muted);
+    transition: color 0.25s ease;
+  }
+
+  .site-footer__nav a .mono {
+    font-size: 0.55rem;
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  .site-footer__nav a:hover,
+  .site-footer__nav a:focus-visible {
+    color: var(--color-editorial);
+  }
+
+  .site-footer__facts {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  .site-footer__facts li:first-child {
+    color: var(--color-editorial);
+  }
+
+  .site-footer__links {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-editorial);
+  }
+
+  .site-footer__pending {
+    max-width: 24ch;
+    font-size: 0.85rem;
+  }
+
+  .site-footer__cv {
+    margin-top: 0.5rem;
+    align-self: start;
+    min-height: 2.5rem;
+    padding-block: 0.55rem;
+    font-size: 0.58rem;
+  }
+
+  .site-footer__system {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .site-footer__clock {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .site-footer__clock .mono {
+    font-size: 1rem;
+    color: var(--color-editorial);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-footer__built {
+    max-width: 18ch;
+    font-size: 0.54rem;
+    line-height: 1.7;
+    letter-spacing: 0.08em;
+    color: var(--color-dim);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-block: 1.4rem 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  .site-footer__bottom p {
+    font-size: 0.53rem;
+    letter-spacing: 0.1em;
+    color: var(--color-dim);
+  }
+
+  .site-footer__engine {
+    color: rgb(255 255 255 / 0.55) !important;
+  }
+
+  .site-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    margin-left: auto;
+    padding-block: 0.55rem;
+    color: var(--color-muted);
+    transition: color 0.25s ease;
+  }
+
+  .site-footer__top:hover,
+  .site-footer__top:focus-visible {
+    color: var(--color-violet);
+  }
+
+  .site-footer__top .mono {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 40rem) {
+    .site-footer__masthead {
+      grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 0.7fr);
+      align-items: end;
+    }
+
+    .site-footer__cta {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .site-footer__hand {
+      text-align: right;
+    }
+
+    .site-footer__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-footer__bottom p:first-child {
+      max-width: 52ch;
+    }
+  }
+</style>

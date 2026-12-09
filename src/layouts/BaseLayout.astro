@@ -4,19 +4,74 @@ import type { Lang } from '../types/content.ts';
 import SeoHead from '../components/seo/SeoHead.astro';
 import Navigation from '../components/sections/Navigation.astro';
 import Footer from '../components/sections/Footer.astro';
-import { useT } from '../i18n/index.ts';
+import { assetPath, useT } from '../i18n/index.ts';
 
-interface Props { lang: Lang; title?: string; description?: string; path: string; noindex?: boolean; image?: string | null }
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  path: string;
+  noindex?: boolean;
+  image?: string | null;
+}
+
 const { lang, path } = Astro.props;
 const t = useT(lang);
+
+const fontFaces = `
+@font-face{font-family:'Anton';src:url('${assetPath('fonts/anton-latin-400.woff2')}') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Archivo';src:url('${assetPath('fonts/archivo-latin-var.woff2')}') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap;}
+@font-face{font-family:'Archivo';src:url('${assetPath('fonts/archivo-latin-var-italic.woff2')}') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap;}
+@font-face{font-family:'JetBrains Mono';src:url('${assetPath('fonts/jetbrains-mono-latin-var.woff2')}') format('woff2');font-weight:100 800;font-style:normal;font-display:swap;}
+@font-face{font-family:'JetBrains Mono';src:url('${assetPath('fonts/jetbrains-mono-latin-var-italic.woff2')}') format('woff2');font-weight:100 800;font-style:italic;font-display:swap;}
+@font-face{font-family:'Caveat';src:url('${assetPath('fonts/caveat-latin-var.woff2')}') format('woff2');font-weight:400 700;font-style:normal;font-display:swap;}
+`;
 ---
+
 <!doctype html>
 <html lang={lang}>
-  <head><SeoHead {...Astro.props} /></head>
-  <body>
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-snow focus:px-4 focus:py-2 focus:text-obsidian">{t('a11y.skip')}</a>
+  <head>
+    <SeoHead {...Astro.props} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={assetPath('fonts/anton-latin-400.woff2')}
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={assetPath('fonts/archivo-latin-var.woff2')}
+      crossorigin
+    />
+    <style is:inline set:html={fontFaces}></style>
+    <noscript>
+      <style>
+        [data-reveal],
+        [data-reveal-scale],
+        [data-reveal-lines] > .line > span,
+        .clip-reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          clip-path: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body id="top" class="grain">
+    <a class="skip-link" href="#main">{t('a11y.skip')}</a>
     <Navigation lang={lang} path={path} />
-    <main id="main" tabindex="-1"><slot /></main>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
     <Footer lang={lang} path={path} />
+    <script>
+      import '../components/scripts/site.ts';
+    </script>
   </body>
 </html>

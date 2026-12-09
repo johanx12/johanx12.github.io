@@ -1,43 +1,377 @@
 ---
-import type { Lang, TechLevel } from '../../types/content.ts';
+/**
+ * Tech stack. Contract: sections/TechStack.astro · id "technologies".
+ * Honest levels only (no percentages/bars); pending techs never reach the build.
+ */
+import type { Lang } from '../../types/content.ts';
+import { getTechByCategory } from '../../lib/content.ts';
 import { useT } from '../../i18n/index.ts';
-import { getTechByCategory, getTechnologies } from '../../lib/content.ts';
-interface Props { lang: Lang }
+import SectionHeader from '../ui/SectionHeader.astro';
+import TechIcon from '../ui/TechIcon.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
 const { lang } = Astro.props;
 const t = useT(lang);
-const levels = (['daily', 'practical', 'learning'] as TechLevel[]).filter((l) => getTechnologies().some((x) => x.level === l));
+const groups = getTechByCategory();
+const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+const es = lang === 'es';
 ---
-<section id="technologies" aria-labelledby="technologies-title" class="section">
-  <h2 id="technologies-title" class="section-title">{t('tech.title')}</h2>
-  {levels.length > 1 && (
-    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label={t('tech.title')} data-tech-filter>
-      <button type="button" class="btn btn-ghost" aria-pressed="true" data-level="all">{t('tech.filterAll')}</button>
-      {levels.map((l) => <button type="button" class="btn btn-ghost" aria-pressed="false" data-level={l}>{t(`tech.level.${l}`)}</button>)}
-    </div>
-  )}
-  <div class="grid gap-8 md:grid-cols-2">
-    {getTechByCategory().map((g) => (
-      <div><h3 class="mb-4 text-xl text-muted">{t(`tech.cat.${g.category}`)}</h3>
-        <ul class="flex flex-wrap gap-2">
-          {g.items.map((x) => (
-            <li data-testid="tech-item" data-level={x.level} class="rounded-lg border border-white/10 bg-graphite px-3 py-2 text-sm">
-              {x.name} <span class="mono ml-1 text-xs text-violet">· {t(`tech.level.${x.level}`)}</span>
-            </li>
-          ))}
-        </ul>
+
+<section id="technologies" class="tech section" aria-labelledby="technologies-title">
+  <div class="shell">
+    <div class="tech__head">
+      <SectionHeader
+        id="technologies-title"
+        index="04"
+        kicker={es ? 'Herramientas' : 'Tooling'}
+        title={t('tech.title')}
+        layout="stack"
+      />
+      <div class="tech__intro" data-reveal>
+        <p class="tech__lead body-copy">
+          {
+            es
+              ? 'Tecnologías que uso de verdad en este proyecto y en mi trabajo diario. Sin barras de porcentaje: solo niveles verificables.'
+              : 'Technologies I actually use in this project and in daily work. No percentage bars: only verifiable levels.'
+          }
+        </p>
+        <p class="tech__total mono">
+          <span>{String(total).padStart(2, '0')}</span> {es ? 'tecnologías verificadas' : 'verified technologies'}
+        </p>
       </div>
-    ))}
+    </div>
+
+    <div class="tech__toolbar" data-tech-section>
+      <div class="tech__filters" role="group" aria-label={es ? 'Filtrar por categoría' : 'Filter by category'}>
+        <button type="button" class="tech__filter" data-cat="all" aria-pressed="true">
+          <span>{t('tech.filterAll')}</span>
+          <span class="tech__filter-count mono">{String(total).padStart(2, '0')}</span>
+        </button>
+        {
+          groups.map((group) => (
+            <button type="button" class="tech__filter" data-cat={group.category} aria-pressed="false">
+              <span>{t(`tech.cat.${group.category}`)}</span>
+              <span class="tech__filter-count mono">{String(group.items.length).padStart(2, '0')}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="tech__status mono" data-tech-status aria-live="polite">
+        {es ? 'Mostrando todas las categorías' : 'Showing all categories'}
+      </p>
+    </div>
+
+    <div class="tech__groups" data-tech-groups>
+      {
+        groups.map((group) => (
+          <section class="tech__group" data-tech-group={group.category}>
+            <div class="tech__group-head">
+              <h3 class="tech__group-title">{t(`tech.cat.${group.category}`)}</h3>
+              <span class="tech__group-count mono">{String(group.items.length).padStart(2, '0')}</span>
+            </div>
+            <ul class="tech__list">
+              {group.items.map((tech) => (
+                <li class="tech__item" data-testid="tech-item" data-level={tech.level} data-cat={tech.category}>
+                  <span class="tech__icon">
+                    <TechIcon tech={tech} size={24} />
+                  </span>
+                  <span class="tech__name">{tech.name}</span>
+                  <span class="tech__level mono">
+                    <span class="tech__level-dot" aria-hidden="true" />
+                    {t(`tech.level.${tech.level}`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <p class="tech__note" data-reveal>
+      <Icon name="badge-check" size={15} />
+      {
+        es
+          ? 'Niveles verificables a partir de este repositorio y mi entorno de trabajo. Lo pendiente se oculta, no se inventa.'
+          : 'Levels verified from this repository and my work environment. Pending items are hidden, never invented.'
+      }
+    </p>
   </div>
 </section>
+
 <script>
-  document.querySelectorAll<HTMLElement>('[data-tech-filter]').forEach((group) => {
-    group.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-level]');
-      if (!btn) return;
-      group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      document.querySelectorAll<HTMLElement>('[data-testid="tech-item"]').forEach((li) => {
-        li.hidden = btn.dataset.level !== 'all' && li.dataset.level !== btn.dataset.level;
+  document.querySelectorAll<HTMLElement>('[data-tech-section]').forEach((section) => {
+    const filters = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-cat]'));
+    const status = section.querySelector<HTMLElement>('[data-tech-status]');
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-tech-group]'));
+    const allItems = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="tech-item"]'));
+
+    filters.forEach((button) => {
+      button.addEventListener('click', () => {
+        const category = button.dataset.cat ?? 'all';
+        filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+
+        let visible = 0;
+        allItems.forEach((item) => {
+          const show = category === 'all' || item.dataset.cat === category;
+          item.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        groups.forEach((group) => {
+          const hasVisible = Array.from(group.querySelectorAll<HTMLElement>('[data-testid="tech-item"]')).some(
+            (item) => !item.hidden,
+          );
+          group.hidden = !hasVisible;
+        });
+
+        if (status) {
+          const label = button.querySelector('span')?.textContent?.trim() ?? '';
+          const total = String(visible).padStart(2, '0');
+          const es = document.documentElement.lang === 'es';
+          status.textContent = es ? `Mostrando ${total} en ${label}` : `Showing ${total} in ${label}`;
+        }
       });
     });
   });
 </script>
+
+<style>
+  .tech__head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .tech__lead {
+    max-width: 44ch;
+  }
+
+  .tech__total {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .tech__total span {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1;
+    color: var(--color-violet);
+  }
+
+  .tech__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .tech__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tech__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.6rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .tech__filter:hover,
+  .tech__filter:focus-visible {
+    border-color: rgb(182 106 255 / 0.5);
+    color: var(--color-editorial);
+  }
+
+  .tech__filter[aria-pressed="true"] {
+    border-color: rgb(182 106 255 / 0.6);
+    background: rgb(121 40 202 / 0.18);
+    color: var(--color-soft);
+  }
+
+  .tech__filter-count {
+    font-size: 0.5rem;
+    color: var(--color-dim);
+  }
+
+  .tech__filter[aria-pressed="true"] .tech__filter-count {
+    color: var(--color-violet);
+  }
+
+  .tech__status {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .tech__groups {
+    display: grid;
+    gap: clamp(1.8rem, 3vw, 2.8rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .tech__group[hidden] {
+    display: none;
+  }
+
+  .tech__group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .tech__group-title {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+
+  .tech__group-count {
+    font-size: 0.52rem;
+    color: var(--color-dim);
+  }
+
+  .tech__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.9rem;
+  }
+
+  .tech__item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.012);
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .tech__item:hover {
+    border-color: rgb(182 106 255 / 0.35);
+    background: rgb(121 40 202 / 0.08);
+  }
+
+  .tech__item[hidden] {
+    display: none;
+  }
+
+  .tech__icon {
+    display: inline-grid;
+    width: 2.1rem;
+    height: 2.1rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    color: var(--color-editorial);
+    flex: none;
+  }
+
+  .tech__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.86rem;
+    color: var(--color-editorial);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tech__level {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+    white-space: nowrap;
+  }
+
+  .tech__level-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-violet);
+  }
+
+  .tech__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    max-width: 60ch;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--color-dim);
+  }
+
+  .tech__note :global(.icon) {
+    margin-top: 0.1rem;
+    color: var(--color-violet);
+  }
+
+  @media (min-width: 48rem) {
+    .tech__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .tech__intro {
+      justify-self: end;
+      max-width: 34ch;
+      text-align: right;
+    }
+
+    .tech__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .tech__status {
+      display: none;
+    }
+
+    .tech__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

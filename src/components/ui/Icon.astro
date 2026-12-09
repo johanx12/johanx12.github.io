@@ -1,13 +1,34 @@
 ---
-// lucide-static SVGs inlined at build time (zero JS).
-interface Props { name: string; size?: number; class?: string }
-const { name, size = 24, class: cls = '' } = Astro.props;
-const icons = import.meta.glob<string>('/node_modules/lucide-static/icons/*.svg', { query: '?raw', import: 'default', eager: true });
-const raw = icons[`/node_modules/lucide-static/icons/${name}.svg`];
+/**
+ * Inline Lucide icon (build-time, zero client JS).
+ * Contract: ui/Icon.astro — { name, size?, class? }.
+ */
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const { name, size = 24, class: cls = '', strokeWidth = 1.6 } = Astro.props;
+
+const icons = import.meta.glob<string>('/node_modules/lucide-static/icons/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const key = `/node_modules/lucide-static/icons/${name.replace(/[^a-z0-9-]/gi, '')}.svg`;
+const raw = icons[key] ?? icons['/node_modules/lucide-static/icons/sparkles.svg'];
 if (!raw) throw new Error(`Unknown lucide icon: ${name}`);
+
 const svg = raw
   .replace(/<!--.*?-->/gs, '')
-  .replace('<svg', `<svg aria-hidden="true" focusable="false" class="${cls}"`)
-  .replace(/width="24"/, `width="${size}"`).replace(/height="24"/, `height="${size}"`);
+  .replace(/<title>.*?<\/title>/gs, '')
+  .replace('<svg', `<svg aria-hidden="true" focusable="false" class="icon ${cls}"`)
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/stroke-width="2"/, `stroke-width="${strokeWidth}"`);
 ---
+
 <Fragment set:html={svg} />

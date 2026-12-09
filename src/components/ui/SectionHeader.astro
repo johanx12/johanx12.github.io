@@ -1,0 +1,88 @@
+---
+/**
+ * Shared section header. Keeps every section's editorial rhythm consistent
+ * while allowing rail (sticky) or stacked layouts.
+ */
+interface Props {
+  id: string;
+  index: string;
+  kicker: string;
+  title: string;
+  lead?: string;
+  layout?: 'rail' | 'stack';
+  class?: string;
+  titleClass?: string;
+}
+
+const {
+  id,
+  index,
+  kicker,
+  title,
+  lead,
+  layout = 'rail',
+  class: cls = '',
+  titleClass = '',
+} = Astro.props;
+---
+
+<header class={`section-head section-head--${layout} ${cls}`}>
+  <div class="section-head__meta" data-reveal>
+    <span class="section-head__index mono">{index}</span>
+    <span class="eyebrow">{kicker}</span>
+  </div>
+  <h2 id={id} class={`section-head__title display-lg ${titleClass}`} data-reveal-lines>
+    <span class="line"><span>{title}</span></span>
+  </h2>
+  {
+    lead && (
+      <p class="section-head__lead lede" data-reveal>
+        {lead}
+      </p>
+    )
+  }
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .section-head__meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-head__index {
+    color: var(--color-violet);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  .section-head__meta .eyebrow::before {
+    display: none;
+  }
+
+  .section-head__title {
+    max-width: 12ch;
+  }
+
+  .section-head__lead {
+    max-width: 46ch;
+  }
+
+  @media (min-width: 64rem) {
+    .section-head--rail {
+      position: sticky;
+      top: calc(var(--nav-h) + 3rem);
+      align-self: start;
+      max-width: 22rem;
+    }
+
+    .section-head--rail .section-head__title {
+      max-width: 8ch;
+    }
+  }
+</style>
