@@ -645,6 +645,35 @@
     transform: translateY(0);
   }
 
+  /* Indexed stagger without inline styles (CSP-safe). */
+  [data-stagger] > :nth-child(1) {
+    --reveal-delay: 0ms;
+  }
+  [data-stagger] > :nth-child(2) {
+    --reveal-delay: 55ms;
+  }
+  [data-stagger] > :nth-child(3) {
+    --reveal-delay: 110ms;
+  }
+  [data-stagger] > :nth-child(4) {
+    --reveal-delay: 165ms;
+  }
+  [data-stagger] > :nth-child(5) {
+    --reveal-delay: 220ms;
+  }
+  [data-stagger] > :nth-child(6) {
+    --reveal-delay: 275ms;
+  }
+  [data-stagger] > :nth-child(7) {
+    --reveal-delay: 330ms;
+  }
+  [data-stagger] > :nth-child(8) {
+    --reveal-delay: 385ms;
+  }
+  [data-stagger] > :nth-child(9) {
+    --reveal-delay: 440ms;
+  }
+
   html.js [data-reveal-scale] {
     opacity: 0;
     transform: scale(0.96);

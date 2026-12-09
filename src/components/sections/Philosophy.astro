@@ -31,13 +31,12 @@ const es = lang === 'es';
       <h2 id="philosophy-title" class="philosophy__title mono">{t('philosophy.title')}</h2>
     </div>
 
-    <div class="philosophy__lines">
+    <div class="philosophy__lines" data-stagger>
       {
         manifesto.lines.map((line, i) => (
           <p
             class:list={['philosophy__line', { 'philosophy__line--outline': i > 0 }]}
             data-reveal-lines
-            style={`--reveal-delay:${i * 120}ms`}
           >
             <span class="line">
               <span>{line}</span>

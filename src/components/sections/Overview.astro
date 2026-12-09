@@ -39,10 +39,10 @@ const es = lang === 'es';
       </span>
     </div>
 
-    <ol class="overview__grid">
+    <ol class="overview__grid" data-stagger>
       {
         areas.map((area, i) => (
-          <li class="overview__item" data-reveal style={`--reveal-delay:${i * 45}ms`}>
+          <li class="overview__item" data-reveal>
             <div class="overview__item-top">
               <span class="overview__index mono">{String(i + 1).padStart(2, '0')}</span>
               <span class="overview__icon">

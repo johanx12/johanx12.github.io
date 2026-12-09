@@ -44,10 +44,10 @@ const es = lang === 'es';
       </div>
     </div>
 
-    <ol class="services__grid">
+    <ol class="services__grid" data-stagger>
       {
         services.map((service, i) => (
-          <li class="service surface" data-reveal style={`--reveal-delay:${(i % 3) * 60}ms`}>
+          <li class="service surface" data-reveal>
             <span class="service__index mono">{String(i + 1).padStart(2, '0')}</span>
             <div class="service__head">
               <span class="service__icon">
