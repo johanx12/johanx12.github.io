@@ -35,7 +35,7 @@ const primaryLabel = lang === 'es' ? 'Navegación principal' : 'Primary navigati
 
 <header class="site-nav" data-testid="nav" data-nav>
   <div class="site-nav__inner shell">
-    <a class="brand" href={localePath(lang)} aria-label={`Johan Ortega — ${profile.brand.name}`}>
+    <a class="brand" href={localePath(lang)}>
       <span class="brand__mark" aria-hidden="true">
         <span>JO</span>
       </span>
@@ -106,7 +106,7 @@ const primaryLabel = lang === 'es' ? 'Navegación principal' : 'Primary navigati
       <ol>
         {
           navSections.map((id, i) => (
-            <li style={`--i:${i}`}>
+            <li data-vars={`--i:${i}`}>
               <a href={sectionHref(lang, id)} data-menu-link>
                 <span class="menu__num mono">{String(i + 1).padStart(2, '0')}</span>
                 <span class="menu__label">{labels[id]}</span>

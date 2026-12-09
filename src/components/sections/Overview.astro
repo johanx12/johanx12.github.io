@@ -42,7 +42,7 @@ const es = lang === 'es';
     <ol class="overview__grid">
       {
         areas.map((area, i) => (
-          <li class="overview__item" data-reveal style={`--reveal-delay:${i * 45}ms`}>
+          <li class="overview__item" data-reveal data-vars={`--reveal-delay:${i * 45}ms`}>
             <div class="overview__item-top">
               <span class="overview__index mono">{String(i + 1).padStart(2, '0')}</span>
               <span class="overview__icon">

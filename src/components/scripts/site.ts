@@ -3,6 +3,14 @@
  * Everything degrades gracefully: without JS the page is fully readable.
  */
 
+// CSP (style-src hashes) blocks style="" attributes; per-element CSS vars come from data-vars and are set via CSSOM.
+document.querySelectorAll<HTMLElement>('[data-vars]').forEach((el) => {
+  for (const decl of (el.dataset.vars ?? '').split(';')) {
+    const [name, value] = decl.split(':').map((x) => x.trim());
+    if (name?.startsWith('--') && value) el.style.setProperty(name, value);
+  }
+});
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ *

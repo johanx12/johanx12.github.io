@@ -39,7 +39,7 @@ const es = lang === 'es';
     <ol class="process__grid">
       {
         steps.map((step, i) => (
-          <li class="step" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+          <li class="step" data-reveal data-vars={`--reveal-delay:${i * 70}ms`}>
             <span class="step__ghost" aria-hidden="true">{String(step.order).padStart(2, '0')}</span>
             <span class="step__node" aria-hidden="true">
               <Icon name={step.icon} size={18} />

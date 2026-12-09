@@ -37,7 +37,7 @@ const es = lang === 'es';
           <p
             class:list={['philosophy__line', { 'philosophy__line--outline': i > 0 }]}
             data-reveal-lines
-            style={`--reveal-delay:${i * 120}ms`}
+            data-vars={`--reveal-delay:${i * 120}ms`}
           >
             <span class="line">
               <span>{line}</span>
