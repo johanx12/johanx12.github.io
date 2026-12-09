@@ -1,6 +1,6 @@
 # QA REPORT — versión integrada (Claude + OpenCode) — 2026-12-08
 
-Producción: https://johanx12.github.io/ · Repo: johanx12/johanx12.github.io · Deploy run 48193472105 ✅ · CI run 48193454480 ✅
+Producción: https://johanx12.github.io/ · Repo: johanx12/johanx12.github.io · Deploy final run 48194104117 ✅ (commit 71fe5ae) · CI run 48193454480 ✅
 
 | Verificación | Local (integrada) | Producción |
 |---|---|---|
@@ -18,8 +18,8 @@ Producción: https://johanx12.github.io/ · Repo: johanx12/johanx12.github.io ·
 ## Lighthouse 12 en producción
 | | Perf | A11y | BP | SEO | LCP |
 |---|---|---|---|---|---|
-| móvil ES / EN | 96 / 96 | 100 | 100 | 100 | 2.4 s |
-| escritorio ES / EN | 100 / 100 | 100 | 100 | 100 | 0.6 / 0.5 s |
+| móvil ES / EN | 97 / 100 | 100 | 100 | 100 | — |
+| escritorio ES / EN | 100 / 100 | 100 | 100 | 100 | — |
 
 ## Errores encontrados tras integrar y corregidos
 1. CSP bloqueaba 7 atributos `style=""` de OpenCode (retrasos de animación) → `data-vars` aplicadas por CSSOM en `site.ts`.
@@ -29,3 +29,6 @@ Producción: https://johanx12.github.io/ · Repo: johanx12/johanx12.github.io ·
 
 Capturas de producción: `docs/screenshots/prod-{es,en}-{desktop,mobile}.png`.
 No verificado: lectores de pantalla reales.
+
+## Segunda integración
+OpenCode publicó 792efc8 (stagger CSP-safe propio, tap targets, reveal) tras la primera integración; integrado vía `integration/final-2`, verify completo en verde, redesplegado. Producción: 0 recursos fallidos, 0 errores de consola.
