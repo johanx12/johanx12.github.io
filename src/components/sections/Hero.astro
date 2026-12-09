@@ -117,8 +117,9 @@ const es = lang === 'es';
 
     <div class="hero__foot">
       <span class="hero__foot-note mono">[ {t('overview.title')} — 08 ]</span>
-      <a class="hero__scroll" href={sectionHref(lang, 'projects')} aria-label={`Scroll — ${t('hero.viewProjects')}`}>
+      <a class="hero__scroll" href={sectionHref(lang, 'projects')}>
         <span class="mono">SCROLL</span>
+        <span class="sr-only">— {t('hero.viewProjects')}</span>
         <span class="hero__scroll-line" aria-hidden="true"></span>
       </a>
       <span class="hero__foot-note mono">{p.brand.name}</span>

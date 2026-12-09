@@ -34,6 +34,30 @@ window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll, { passive: true });
 
 /* ------------------------------------------------------------------ *
+ * Language: persist the choice for the root detector; the nav group
+ * itself is clickable on its separator so the whole control toggles.
+ * ------------------------------------------------------------------ */
+document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((link) => {
+  link.addEventListener('click', () => {
+    try {
+      localStorage.setItem('lang', link.dataset.lang ?? '');
+    } catch {
+      /* storage disabled: links still work */
+    }
+  });
+});
+
+document.querySelectorAll<HTMLElement>('.lang-switch--nav').forEach((group) => {
+  group.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest('a')) return;
+    const current = document.documentElement.lang;
+    const other = group.querySelector<HTMLAnchorElement>(`[data-lang]:not([data-lang="${current}"])`);
+    other?.click();
+  });
+});
+
+/* ------------------------------------------------------------------ *
  * Mobile menu: open/close, focus handling, ESC, inert background
  * ------------------------------------------------------------------ */
 const menu = document.querySelector<HTMLElement>('[data-menu]');
