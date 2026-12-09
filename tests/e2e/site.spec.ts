@@ -10,7 +10,7 @@ test.describe('navigation & i18n', () => {
   test('language switch keeps the page and persists choice', async ({ page }) => {
     await page.goto('/es/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-    await page.getByTestId('lang-switch').click();
+    await page.getByTestId('lang-switch').locator('a[data-lang="en"]').click();
     await expect(page).toHaveURL(/\/en\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.goto('/');
