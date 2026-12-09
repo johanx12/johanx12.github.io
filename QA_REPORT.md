@@ -1,31 +1,31 @@
-# QA REPORT — 2026-12-08 (rama feat/portfolio-engineering)
+# QA REPORT — versión integrada (Claude + OpenCode) — 2026-12-08
 
-Todos los resultados son de ejecuciones reales en esta máquina (Node 26, Chromium de Playwright).
+Producción: https://johanx12.github.io/ · Repo: johanx12/johanx12.github.io · Deploy run 48193472105 ✅ · CI run 48193454480 ✅
 
-| Verificación | Resultado |
-|---|---|
-| `astro check` (43 archivos) | 0 errores, 0 warnings |
-| `tsc --noEmit` (strictest) | 0 errores |
-| Unit (vitest) | 26/26 ✅ — validación de datos, safeUrl, visibilidad, i18n completo, sin datos inventados |
-| Integración sobre `dist/` | 20/20 ✅ — rutas, hreflang/canonical/OG/JSON-LD/CSP, sin textos ES en EN, privacidad, secretos, robots, sitemap, enlaces |
-| E2E Playwright (desktop + Pixel 7) | 40 ✅, 2 omitidas (filtro tecnológico oculto: hoy solo hay un nivel visible) |
-| axe WCAG 2.0/2.1/2.2 AA en /es/, /en/, proyecto, 404 | 0 violaciones (tras corregir `label-content-name-mismatch` del selector de idioma) |
-| Responsive 320/375/768/1024/1440/1920 | sin scroll horizontal (tras corregir título largo a 320 px) |
-| Consola / CSP | 0 errores |
-| `npm audit` | 0 vulnerabilidades |
-| Build con `BASE_PATH=/jsdevworks-portfolio` | todos los enlaces internos con prefijo correcto |
+| Verificación | Local (integrada) | Producción |
+|---|---|---|
+| `astro check` + `tsc` | 0 errores | — |
+| Unit (vitest) | 26/26 | — |
+| Integración sobre `dist/` | 21/21 | — |
+| Playwright desktop + Pixel 7 (nav, ES/EN, CV, 404, axe WCAG 2.2 AA, 320–1920 px, consola/CSP) | 40 ✅ · 2 omitidas* | 40 ✅ · 2 omitidas* |
+| `npm audit` | 0 vulnerabilidades | — |
+| Escaneo de secretos (dist, src, docs, public) | limpio | — |
+| HTTP: /, /es/, /en/, proyecto, CV ES/EN, og.png, favicon, robots, sitemaps | — | 200; ruta inexistente → 404 |
+| robots / canonical / indexación | — | `Allow`, sitemap absoluto, `index, follow`, canonical `https://johanx12.github.io/es/` |
 
-## Lighthouse 12 (local, servidor tipo GitHub Pages)
-| Página | Perf | A11y | Best Pr. | SEO |
-|---|---|---|---|---|
-| /es/ móvil, con `SITE_URL` público | 100 | 100 | 100 | 100 |
-| /es/ y /en/ móvil y desktop, sin `SITE_URL` | 100 | 100 | 100 | 66* |
+\* Filtro tecnológico oculto por diseño mientras haya un solo nivel visible.
 
-\* SEO 66 es intencional: `noindex` mientras el sitio no tenga URL pública (`is-crawlable`).
+## Lighthouse 12 en producción
+| | Perf | A11y | BP | SEO | LCP |
+|---|---|---|---|---|---|
+| móvil ES / EN | 96 / 96 | 100 | 100 | 100 | 2.4 s |
+| escritorio ES / EN | 100 / 100 | 100 | 100 | 100 | 0.6 / 0.5 s |
 
-Capturas: `docs/screenshots/es-desktop.png`, `es-mobile.png`.
+## Errores encontrados tras integrar y corregidos
+1. CSP bloqueaba 7 atributos `style=""` de OpenCode (retrasos de animación) → `data-vars` aplicadas por CSSOM en `site.ts`.
+2. axe `label-content-name-mismatch` en logo de navegación y enlace "SCROLL" del hero.
+3. Prueba e2e del selector de idioma adaptada al nuevo componente `LanguageSwitcher` (grupo ES/EN).
+4. Las e2e reutilizaban el servidor dev de OpenCode en :4321 → puerto propio 4391.
 
-## No verificado
-- Lectores de pantalla reales (NVDA/VoiceOver): solo axe + estructura semántica.
-- Lighthouse en el dominio real de GitHub Pages (pendiente de publicación).
-- La UI final de OpenCode (rama sin commits aún).
+Capturas de producción: `docs/screenshots/prod-{es,en}-{desktop,mobile}.png`.
+No verificado: lectores de pantalla reales.
