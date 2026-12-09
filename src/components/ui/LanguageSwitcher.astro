@@ -1,0 +1,112 @@
+---
+/**
+ * ES / EN selector. Real links, base-aware, and remembers the choice
+ * for the root language detector (localStorage['lang']).
+ */
+import type { Lang } from '../../types/content.ts';
+import { languages, localePath } from '../../i18n/index.ts';
+
+interface Props {
+  lang: Lang;
+  /** Route without the locale prefix, e.g. "" or "projects/slug". */
+  path: string;
+  variant?: 'nav' | 'menu' | 'footer';
+  label?: string;
+}
+
+const { lang, path, variant = 'nav', label = 'Language' } = Astro.props;
+const order = ['es', 'en'] as const;
+// Contract testid must resolve to a single element: only the nav instance carries it.
+const testId = variant === 'nav' ? 'lang-switch' : undefined;
+---
+
+<div class={`lang-switch lang-switch--${variant}`} role="group" aria-label={label} data-testid={testId}>
+  {
+    order.map((code, i) => (
+      <>
+        {i > 0 && (
+          <span class="lang-switch__sep" aria-hidden="true">
+            /
+          </span>
+        )}
+        <a
+          href={localePath(code, path)}
+          hreflang={code}
+          lang={code}
+          class="lang-switch__link"
+          data-lang-link
+          data-lang={code}
+          aria-current={lang === code ? 'true' : undefined}
+        >
+          {code.toUpperCase()}
+          <span class="sr-only"> — {languages[code]}</span>
+        </a>
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1;
+  }
+
+  .lang-switch__sep {
+    color: rgb(255 255 255 / 0.22);
+  }
+
+  .lang-switch__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    min-height: 2.75rem;
+    margin-inline: -0.3rem;
+    padding: 0.45rem 0.3rem;
+    color: var(--color-dim);
+    transition: color 0.25s ease;
+  }
+
+  .lang-switch__link::after {
+    content: "";
+    position: absolute;
+    bottom: 0.16rem;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--color-violet);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out-editorial);
+  }
+
+  .lang-switch__link:hover,
+  .lang-switch__link:focus-visible,
+  .lang-switch__link[aria-current="true"] {
+    color: var(--color-editorial);
+  }
+
+  .lang-switch__link[aria-current="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .lang-switch--menu {
+    font-size: 0.78rem;
+    gap: 0.6rem;
+  }
+
+  .lang-switch--menu .lang-switch__link {
+    padding-block: 0.5rem;
+  }
+
+  .lang-switch--footer {
+    font-size: 0.68rem;
+  }
+</style>

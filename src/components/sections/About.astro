@@ -1,0 +1,223 @@
+---
+/**
+ * About. Contract: sections/About.astro · id "about".
+ * Facts are read from the profile; pending values (null) stay hidden.
+ */
+import type { Lang } from '../../types/content.ts';
+import { getProfile } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = getProfile();
+const paragraphs = p.about[lang];
+const es = lang === 'es';
+---
+
+<section id="about" class="about section" aria-labelledby="about-title">
+  <div class="shell about__grid">
+    <div class="about__rail">
+      <SectionHeader
+        id="about-title"
+        index="02"
+        kicker={es ? 'Perfil' : 'Profile'}
+        title={t('about.title')}
+        layout="stack"
+      />
+
+      <dl class="about__facts" data-reveal>
+        <div class="about__fact">
+          <dt class="mono-label">{es ? 'País' : 'Country'}</dt>
+          <dd>{p.country[lang]}</dd>
+        </div>
+        {
+          p.languages.map((language) => (
+            <div class="about__fact">
+              <dt class="mono-label">{language.name[lang]}</dt>
+              <dd>{language.level[lang]}</dd>
+            </div>
+          ))
+        }
+        {
+          p.availability && (
+            <div class="about__fact">
+              <dt class="mono-label">{es ? 'Disponibilidad' : 'Availability'}</dt>
+              <dd>{p.availability[lang]}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <ul class="about__tags" aria-label={es ? 'Formación' : 'Education'} data-reveal>
+        <li class="chip chip--violet">UTS</li>
+        <li class="chip">SENA</li>
+        <li class="chip">Full Stack</li>
+        <li class="chip">AI</li>
+      </ul>
+    </div>
+
+    <div class="about__body" data-reveal>
+      <span class="about__mark mono" aria-hidden="true">PROFILE / 002</span>
+      {
+        paragraphs.map((paragraph, i) => (
+          <p class:list={['about__paragraph', { 'about__paragraph--lead': i === 0 }]}>{paragraph}</p>
+        ))
+      }
+
+      <figure class="about__quote">
+        <Icon name="asterisk" size={22} class="about__quote-icon" />
+        <blockquote class="about__quote-text">{p.brand.tagline}</blockquote>
+        <figcaption class="about__quote-caption mono">J&amp;S DEVWORKS</figcaption>
+      </figure>
+
+      <p class="about__sign hand">{p.name}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about::before {
+    content: "";
+    position: absolute;
+    top: 20%;
+    right: -18rem;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(121 40 202 / 0.16), transparent 68%);
+    pointer-events: none;
+  }
+
+  .about__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .about__rail {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+  }
+
+  .about__facts {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .about__fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .about__fact dd {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-editorial);
+  }
+
+  .about__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .about__body {
+    position: relative;
+    display: grid;
+    gap: 1.15rem;
+    max-width: 64ch;
+  }
+
+  .about__mark {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--color-dim);
+  }
+
+  .about__paragraph {
+    font-size: clamp(1rem, 1.15vw, 1.08rem);
+    line-height: 1.78;
+    color: #c9c9d1;
+  }
+
+  .about__paragraph--lead {
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    line-height: 1.55;
+    font-weight: 350;
+    color: var(--color-editorial);
+  }
+
+  .about__paragraph--lead::first-letter {
+    float: left;
+    margin: 0.05em 0.12em 0 0;
+    font-family: var(--font-display);
+    font-size: 3.9em;
+    line-height: 0.72;
+    color: var(--color-violet);
+  }
+
+  .about__quote {
+    display: grid;
+    gap: 0.6rem;
+    margin: clamp(1rem, 2vw, 1.6rem) 0 0;
+    padding: clamp(1.2rem, 2.5vw, 1.8rem) 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .about__quote-icon {
+    color: var(--color-violet);
+  }
+
+  .about__quote-text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.35rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--color-editorial);
+  }
+
+  .about__quote-caption {
+    font-size: 0.55rem;
+    letter-spacing: 0.24em;
+    color: var(--color-violet);
+  }
+
+  .about__sign {
+    justify-self: end;
+    margin: 0.5rem 0 0;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--color-soft);
+    transform: rotate(-3deg);
+  }
+
+  @media (min-width: 64rem) {
+    .about__grid {
+      grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.7fr);
+      align-items: start;
+    }
+
+    .about__rail {
+      position: sticky;
+      top: calc(var(--nav-h) + 2.5rem);
+    }
+  }
+</style>

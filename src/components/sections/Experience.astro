@@ -1,0 +1,257 @@
+---
+/**
+ * Experience & education. Contract: sections/Experience.astro · id "experience".
+ * Unconfirmed dates (null) are hidden — never invented.
+ */
+import type { Lang, TimelineEntry } from '../../types/content.ts';
+import { getTimeline } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const es = lang === 'es';
+const timeline = getTimeline();
+const education = timeline.filter((entry) => entry.kind === 'education');
+const experience = timeline.filter((entry) => entry.kind === 'experience');
+
+const dateRange = (entry: TimelineEntry) =>
+  entry.start ? `${entry.start} — ${entry.end ?? t('experience.present')}` : '';
+---
+
+<section id="experience" class="experience section" aria-labelledby="experience-title">
+  <div class="shell">
+    <div class="experience__head">
+      <SectionHeader
+        id="experience-title"
+        index="06"
+        kicker={es ? 'Trayectoria' : 'Track record'}
+        title={t('experience.title')}
+        layout="stack"
+      />
+      <p class="experience__lead body-copy" data-reveal>
+        {
+          es
+            ? 'Formación académica y trabajo independiente. Las fechas solo aparecen cuando están confirmadas.'
+            : 'Academic training and independent work. Dates only appear once they are confirmed.'
+        }
+      </p>
+    </div>
+
+    <div class="experience__grid">
+      <div class="experience__col" data-reveal>
+        <div class="experience__col-head">
+          <span class="experience__col-icon"><Icon name="graduation-cap" size={20} /></span>
+          <h3 class="experience__col-title">{t('experience.education')}</h3>
+          <span class="experience__col-count mono">{String(education.length).padStart(2, '0')}</span>
+        </div>
+        <ol class="experience__list">
+          {
+            education.map((entry, i) => (
+              <li class="experience__item">
+                <span class="experience__node" aria-hidden="true">
+                  <span />
+                </span>
+                <div class="experience__body">
+                  <p class="experience__meta mono">
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    {dateRange(entry) && <span class="experience__date">{dateRange(entry)}</span>}
+                  </p>
+                  <h4 class="experience__title">{entry.title[lang]}</h4>
+                  <p class="experience__org">{entry.organization[lang]}</p>
+                  <p class="experience__desc">{entry.description[lang]}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="experience__col" data-reveal style="--reveal-delay:120ms">
+        <div class="experience__col-head">
+          <span class="experience__col-icon"><Icon name="briefcase" size={20} /></span>
+          <h3 class="experience__col-title">{t('experience.experience')}</h3>
+          <span class="experience__col-count mono">{String(experience.length).padStart(2, '0')}</span>
+        </div>
+        <ol class="experience__list">
+          {
+            experience.map((entry, i) => (
+              <li class="experience__item">
+                <span class="experience__node" aria-hidden="true">
+                  <span />
+                </span>
+                <div class="experience__body">
+                  <p class="experience__meta mono">
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    {dateRange(entry) && <span class="experience__date">{dateRange(entry)}</span>}
+                  </p>
+                  <h4 class="experience__title">{entry.title[lang]}</h4>
+                  <p class="experience__org">{entry.organization[lang]}</p>
+                  <p class="experience__desc">{entry.description[lang]}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .experience__head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .experience__lead {
+    max-width: 40ch;
+  }
+
+  .experience__grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .experience__col {
+    min-width: 0;
+  }
+
+  .experience__col-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  .experience__col-icon {
+    display: inline-grid;
+    width: 2.35rem;
+    height: 2.35rem;
+    place-items: center;
+    border: 1px solid rgb(182 106 255 / 0.4);
+    background: rgb(121 40 202 / 0.12);
+    color: var(--color-violet);
+    flex: none;
+  }
+
+  .experience__col-title {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    line-height: 1;
+  }
+
+  .experience__col-count {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    color: var(--color-dim);
+  }
+
+  .experience__list {
+    display: grid;
+    padding-top: 0.4rem;
+  }
+
+  .experience__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .experience__item + .experience__item {
+    border-top: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  .experience__node {
+    position: relative;
+    display: grid;
+    place-items: start center;
+    width: 0.7rem;
+    padding-top: 0.35rem;
+  }
+
+  .experience__node::before {
+    content: "";
+    position: absolute;
+    top: 1.1rem;
+    bottom: -1.6rem;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(to bottom, rgb(182 106 255 / 0.4), transparent);
+  }
+
+  .experience__item:last-child .experience__node::before {
+    display: none;
+  }
+
+  .experience__node span {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--color-violet);
+    border-radius: 50%;
+    background: var(--color-obsidian);
+    box-shadow: 0 0 0 4px rgb(121 40 202 / 0.14);
+  }
+
+  .experience__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.53rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-violet);
+  }
+
+  .experience__date {
+    color: var(--color-dim);
+  }
+
+  .experience__title {
+    margin-top: 0.45rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    line-height: 1.02;
+  }
+
+  .experience__org {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--color-editorial);
+  }
+
+  .experience__desc {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .experience__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .experience__lead {
+      justify-self: end;
+      text-align: right;
+    }
+
+    .experience__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+  }
+</style>

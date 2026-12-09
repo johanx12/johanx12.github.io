@@ -1,0 +1,244 @@
+---
+/**
+ * Philosophy / manifesto. Contract: sections/Philosophy.astro · id "philosophy".
+ * Copy comes from profile.manifesto — never invented.
+ */
+import type { Lang } from '../../types/content.ts';
+import { getProfile } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const manifesto = getProfile().manifesto;
+const words = ['BUILD', 'TEST', 'FAIL', 'REPEAT', 'LEARN', 'SHIP'];
+const loop = [...words, ...words, ...words, ...words];
+const es = lang === 'es';
+---
+
+<section id="philosophy" class="philosophy" aria-labelledby="philosophy-title">
+  <div class="philosophy__bg" aria-hidden="true">
+    <span class="philosophy__grid tech-grid"></span>
+    <span class="philosophy__halo halo"></span>
+    <span class="philosophy__30">30</span>
+  </div>
+
+  <div class="shell philosophy__inner">
+    <div class="philosophy__head">
+      <p class="eyebrow">{es ? 'Manifiesto' : 'Manifesto'} — 08</p>
+      <h2 id="philosophy-title" class="philosophy__title mono">{t('philosophy.title')}</h2>
+    </div>
+
+    <div class="philosophy__lines">
+      {
+        manifesto.lines.map((line, i) => (
+          <p
+            class:list={['philosophy__line', { 'philosophy__line--outline': i > 0 }]}
+            data-reveal-lines
+            style={`--reveal-delay:${i * 120}ms`}
+          >
+            <span class="line">
+              <span>{line}</span>
+            </span>
+          </p>
+        ))
+      }
+    </div>
+
+    <div class="philosophy__foot">
+      <p class="philosophy__explain" data-reveal>{manifesto.explanation[lang]}</p>
+      <div class="philosophy__seal" aria-hidden="true">
+        <span class="philosophy__seal-ring animate-spin-slow"></span>
+        <span class="philosophy__seal-text mono">30D / FAIL</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="philosophy__marquee marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {
+        loop.map((word) => (
+          <span class="philosophy__word">
+            {word}
+            <span class="philosophy__slash">/</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .philosophy {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--section-y);
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    background:
+      radial-gradient(60rem 32rem at 82% 0%, rgb(121 40 202 / 0.26), transparent 64%),
+      linear-gradient(180deg, var(--color-deep), var(--color-obsidian));
+  }
+
+  .philosophy__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .philosophy__grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.6;
+  }
+
+  .philosophy__halo {
+    top: -20rem;
+    left: 30%;
+    width: clamp(28rem, 55vw, 50rem);
+    height: clamp(28rem, 55vw, 50rem);
+  }
+
+  .philosophy__30 {
+    position: absolute;
+    top: 50%;
+    right: -2rem;
+    transform: translateY(-50%);
+    font-family: var(--font-display);
+    font-size: clamp(18rem, 42vw, 48rem);
+    line-height: 0.7;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.06);
+    user-select: none;
+  }
+
+  .philosophy__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .philosophy__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+    padding-bottom: clamp(1.8rem, 4vw, 3rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .philosophy__title {
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+
+  .philosophy__lines {
+    display: grid;
+    gap: 0.1em;
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .philosophy__line {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.9rem, 11.4vw, 11rem);
+    line-height: 0.84;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--color-editorial);
+  }
+
+  .philosophy__line--outline {
+    color: transparent;
+    -webkit-text-stroke: clamp(1px, 0.14vw, 2px) rgb(182 106 255 / 0.85);
+  }
+
+  .philosophy__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .philosophy__explain {
+    max-width: 54ch;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .philosophy__seal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+  }
+
+  .philosophy__seal-ring {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgb(182 106 255 / 0.55);
+    border-radius: 50%;
+  }
+
+  .philosophy__seal-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0.55rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 50%;
+  }
+
+  .philosophy__seal-text {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    color: var(--color-violet);
+    transform: rotate(-12deg);
+  }
+
+  .philosophy__marquee {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    padding-block: 0.9rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(9 9 11 / 0.4);
+  }
+
+  .philosophy__word {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2.2rem);
+    padding-right: clamp(1rem, 2.5vw, 2.2rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.4vw, 1.9rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgb(245 245 245 / 0.82);
+    white-space: nowrap;
+  }
+
+  .philosophy__slash {
+    color: var(--color-violet);
+  }
+
+  @media (max-width: 40rem) {
+    .philosophy__foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.6rem;
+    }
+  }
+</style>

@@ -1,0 +1,273 @@
+---
+/**
+ * Project card. Contract: ui/ProjectCard.astro — { project: Project; lang: Lang }.
+ * Handles a missing image with an editorial, generated cover (no stock art).
+ */
+import type { Lang, Project } from '../../types/content.ts';
+import { assetPath, localePath, useT } from '../../i18n/index.ts';
+import { getTechName } from '../../lib/content.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  index?: number;
+}
+
+const { project: p, lang, index = 1 } = Astro.props;
+const t = useT(lang);
+const initials = p.name
+  .replace(/[^a-zA-Z0-9]/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join('')
+  .toUpperCase();
+
+const detailHref = localePath(lang, `projects/${p.slug}`);
+---
+
+<article class="project-card surface" data-testid="project-card" data-reveal>
+  <div class="project-card__cover" aria-hidden="true">
+    {
+      p.image ? (
+        <img
+          src={assetPath(p.image.src)}
+          alt=""
+          width={p.image.width}
+          height={p.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="project-card__generated">
+          <span class="project-card__grid" />
+          <span class="project-card__glow" />
+          <span class="project-card__monogram">{initials}</span>
+          <span class="project-card__coords mono">
+            {String(index).padStart(2, '0')} / {p.slug}
+          </span>
+        </div>
+      )
+    }
+    <span class="project-card__index mono">{String(index).padStart(2, '0')}</span>
+    <span class="project-card__status mono">{t(`projects.status.${p.status}`)}</span>
+  </div>
+
+  <div class="project-card__body">
+    <div class="project-card__meta">
+      <span class="mono-label">{p.date ?? p.slug}</span>
+      <span class="project-card__rule" aria-hidden="true"></span>
+      <span class="mono-label">{p.technologies.length} {lang === 'es' ? 'tecnologías' : 'technologies'}</span>
+    </div>
+
+    <h3 class="project-card__title">
+      <a href={detailHref}>
+        {p.name}
+        <Icon name="arrow-up-right" size={22} class="project-card__arrow" />
+        <span class="sr-only">— {t('projects.details')}</span>
+      </a>
+    </h3>
+
+    <p class="project-card__description">{p.description[lang]}</p>
+
+    <ul class="project-card__tech" aria-label={t('projects.technologies')}>
+      {p.technologies.map((id) => <li class="chip">{getTechName(id)}</li>)}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    background:
+      linear-gradient(180deg, rgb(24 24 27 / 0.6), rgb(9 9 11 / 0.4)),
+      var(--color-deep);
+  }
+
+  .project-card__cover {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    background: #0c0c10;
+  }
+
+  .project-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-out-editorial);
+  }
+
+  .project-card:hover .project-card__cover img {
+    transform: scale(1.035);
+  }
+
+  .project-card__generated {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 80% at 78% 18%, rgb(121 40 202 / 0.42), transparent 70%),
+      radial-gradient(50% 70% at 10% 90%, rgb(182 106 255 / 0.16), transparent 70%),
+      #0a0a0d;
+  }
+
+  .project-card__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 2.6rem 2.6rem;
+    mask-image: radial-gradient(ellipse at center, black 8%, transparent 76%);
+  }
+
+  .project-card__glow {
+    position: absolute;
+    width: 52%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    border: 1px solid rgb(182 106 255 / 0.32);
+    box-shadow:
+      inset 0 0 4rem rgb(121 40 202 / 0.35),
+      0 0 5rem rgb(121 40 202 / 0.28);
+  }
+
+  .project-card__glow::before,
+  .project-card__glow::after {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 50%;
+  }
+
+  .project-card__glow::after {
+    inset: 32%;
+    border-color: rgb(182 106 255 / 0.45);
+  }
+
+  .project-card__monogram {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 10vw, 8rem);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.62);
+    text-transform: uppercase;
+  }
+
+  .project-card__coords {
+    position: absolute;
+    bottom: 0.85rem;
+    left: 1.1rem;
+    z-index: 1;
+    font-size: 0.54rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.42);
+  }
+
+  .project-card__index {
+    position: absolute;
+    top: 1rem;
+    left: 1.1rem;
+    z-index: 1;
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+    color: var(--color-violet);
+  }
+
+  .project-card__status {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.9rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid rgb(182 106 255 / 0.4);
+    background: rgb(9 9 11 / 0.7);
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+
+  .project-card__status::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-violet);
+    box-shadow: 0 0 8px var(--color-violet);
+  }
+
+  .project-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .project-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .project-card__rule {
+    flex: 1;
+    height: 1px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .project-card__title {
+    font-size: clamp(1.9rem, 3.2vw, 3rem);
+    line-height: 0.95;
+  }
+
+  .project-card__title a {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    transition: color 0.3s ease;
+  }
+
+  .project-card__title a:hover,
+  .project-card__title a:focus-visible {
+    color: var(--color-violet);
+  }
+
+  .project-card__arrow {
+    margin-top: 0.35rem;
+    color: var(--color-violet);
+    transition: transform 0.35s var(--ease-out-editorial);
+  }
+
+  .project-card__title a:hover .project-card__arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .project-card__description {
+    max-width: 52ch;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .project-card__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

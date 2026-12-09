@@ -1,0 +1,553 @@
+---
+/**
+ * Hero. Contract: sections/Hero.astro — { lang: Lang } · section id "home".
+ * Built to stand on its own while profile.photo is null.
+ */
+import type { Lang } from '../../types/content.ts';
+import { getCvUrl, getProfile } from '../../lib/content.ts';
+import { sectionHref, useT } from '../../i18n/index.ts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const p = getProfile();
+
+const disciplines = [
+  'FULL STACK',
+  'AI INTEGRATION',
+  'AUTOMATION',
+  'MOBILE',
+  'DATABASES',
+  'LINUX',
+  'REST APIS',
+  'SYSTEMS ENGINEERING',
+];
+const marqueeItems = [...disciplines, ...disciplines];
+const es = lang === 'es';
+---
+
+<section id="home" class="hero" aria-labelledby="home-title" data-hero>
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__grid-lines"></span>
+    <span class="hero__halo halo"></span>
+    <span class="hero__ghost">DEVWORKS</span>
+  </div>
+
+  <div class="shell hero__inner">
+    <div class="hero__meta">
+      <span class="eyebrow">J&amp;S DEVWORKS — {p.country[lang]}</span>
+      <span class="hero__meta-right mono">PORTFOLIO / {new Date().getFullYear()} · CO · UTC−5</span>
+    </div>
+
+    <div class="hero__grid">
+      <div class="hero__main">
+        <p class="hero__role mono" data-hero-anim>
+          <span class="hero__prompt" aria-hidden="true">›</span>
+          {p.title[lang]}
+          <span class="cursor-blink" aria-hidden="true">_</span>
+        </p>
+
+        <h1 id="home-title" class="hero__name display-xl">
+          <span class="hero__line" data-hero-anim>JOHAN</span>
+          <span class="hero__line hero__line--outline" data-hero-anim>ORTEGA</span>
+        </h1>
+
+        <p class="hero__headline" data-hero-anim>{p.headline}</p>
+        <p class="hero__description lede" data-hero-anim>{p.description[lang]}</p>
+
+        <div class="hero__actions" data-hero-anim>
+          <a class="btn btn--solid" href={sectionHref(lang, 'projects')} data-testid="hero-cta-projects">
+            {t('hero.viewProjects')}
+            <Icon name="arrow-up-right" size={15} />
+          </a>
+          <a class="btn" href={getCvUrl(lang)} download data-testid="cv-download">
+            {t('hero.downloadCv')}
+            <Icon name="download" size={15} />
+          </a>
+          <a class="btn btn--quiet" href={sectionHref(lang, 'contact')} data-testid="hero-cta-contact">
+            {t('hero.contact')}
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero__panel" data-hero-panel aria-label={es ? 'Ficha de identidad' : 'Identity card'}>
+        <div class="hero__portrait" aria-hidden="true">
+          <span class="hero__portrait-rings"></span>
+          <span class="hero__portrait-scan scanlines"></span>
+          <span class="hero__monogram">JO</span>
+          <span class="hero__portrait-tag mono">ID / 001</span>
+          <span class="hero__portrait-side mono">OBSIDIAN PURPLE</span>
+        </div>
+
+        <dl class="hero__facts">
+          <div class="hero__fact">
+            <dt class="mono-label">{es ? 'Nombre' : 'Name'}</dt>
+            <dd>{p.name}</dd>
+          </div>
+          <div class="hero__fact">
+            <dt class="mono-label">{es ? 'Enfoque' : 'Focus'}</dt>
+            <dd>Full Stack · AI</dd>
+          </div>
+          <div class="hero__fact">
+            <dt class="mono-label">{es ? 'Base' : 'Base'}</dt>
+            <dd>{p.country[lang]} <span class="hero__dot" aria-hidden="true"></span> UTC−5</dd>
+          </div>
+          <div class="hero__fact">
+            <dt class="mono-label">{es ? 'Idiomas' : 'Languages'}</dt>
+            <dd>
+              {
+                p.languages.map((language, i) => (
+                  <>
+                    {i > 0 && <span class="hero__sep" aria-hidden="true"> · </span>}
+                    {language.name[lang]} {language.level[lang]}
+                  </>
+                ))
+              }
+            </dd>
+          </div>
+        </dl>
+
+        <p class="hero__stamp hand">{es ? 'Ingeniería con intención.' : 'Engineering with intent.'}</p>
+      </aside>
+    </div>
+
+    <div class="hero__foot">
+      <span class="hero__foot-note mono">[ {t('overview.title')} — 08 ]</span>
+      <a class="hero__scroll" href={sectionHref(lang, 'projects')} aria-label={t('hero.viewProjects')}>
+        <span class="mono">SCROLL</span>
+        <span class="hero__scroll-line" aria-hidden="true"></span>
+      </a>
+      <span class="hero__foot-note mono">{p.brand.name}</span>
+    </div>
+  </div>
+
+  <div class="hero__marquee marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {
+        marqueeItems.map((item) => (
+          <span class="hero__marquee-item">
+            <span class="mono">{item}</span>
+            <span class="hero__marquee-star">✦</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--nav-h) + clamp(2.5rem, 6vw, 5.5rem));
+    padding-bottom: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero__grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: clamp(3rem, 6vw, 5rem) clamp(3rem, 6vw, 5rem);
+    mask-image: linear-gradient(to bottom, black 8%, transparent 78%);
+  }
+
+  .hero__halo {
+    top: -18rem;
+    right: -12rem;
+    width: clamp(30rem, 60vw, 56rem);
+    height: clamp(30rem, 60vw, 56rem);
+  }
+
+  .hero__ghost {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: clamp(9rem, 26vw, 30rem);
+    line-height: 0.7;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.045);
+    user-select: none;
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+    padding-bottom: clamp(2rem, 5vw, 3.6rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .hero__meta-right {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    color: var(--color-dim);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .hero__main {
+    min-width: 0;
+  }
+
+  .hero__role {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: clamp(1.1rem, 2.5vw, 1.8rem);
+    font-size: clamp(0.62rem, 0.9vw, 0.74rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+
+  .hero__prompt {
+    color: var(--color-violet);
+  }
+
+  .hero__name {
+    display: grid;
+    margin: 0;
+    font-size: clamp(3.6rem, 16.5vw, 14.5rem);
+    line-height: 0.78;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__line--outline {
+    color: transparent;
+    -webkit-text-stroke: clamp(1px, 0.16vw, 2px) rgb(216 180 254 / 0.82);
+    padding-left: 0.02em;
+  }
+
+  .hero__headline {
+    max-width: 20ch;
+    margin-top: clamp(1.5rem, 3.5vw, 2.4rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 3.1vw, 2.7rem);
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    color: var(--color-editorial);
+  }
+
+  .hero__description {
+    max-width: 42ch;
+    margin-top: clamp(1rem, 2vw, 1.4rem);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
+  }
+
+  /* Identity panel --------------------------------------------------- */
+  .hero__panel {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+    align-self: end;
+    max-width: 26rem;
+    padding: 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background:
+      linear-gradient(160deg, rgb(24 24 27 / 0.9), rgb(9 9 11 / 0.75));
+    box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+  }
+
+  .hero__portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background:
+      radial-gradient(80% 70% at 72% 22%, rgb(121 40 202 / 0.55), transparent 68%),
+      radial-gradient(60% 60% at 20% 92%, rgb(182 106 255 / 0.2), transparent 70%),
+      #0a0a0d;
+  }
+
+  .hero__portrait-rings {
+    position: absolute;
+    width: 74%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow:
+      inset 0 0 4rem rgb(121 40 202 / 0.4),
+      0 0 5rem rgb(121 40 202 / 0.3);
+  }
+
+  .hero__portrait-rings::before,
+  .hero__portrait-rings::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .hero__portrait-rings::before {
+    inset: 15%;
+  }
+
+  .hero__portrait-rings::after {
+    inset: 34%;
+    border-color: rgb(182 106 255 / 0.55);
+  }
+
+  .hero__portrait-scan {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+  }
+
+  .hero__monogram {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 9vw, 8rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: rgb(245 245 245 / 0.92);
+    text-shadow: 0 0 3rem rgb(182 106 255 / 0.4);
+  }
+
+  .hero__portrait-tag {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.9rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    color: rgb(255 255 255 / 0.5);
+  }
+
+  .hero__portrait-side {
+    position: absolute;
+    right: -1.4rem;
+    bottom: 2.2rem;
+    transform: rotate(-90deg);
+    transform-origin: right bottom;
+    font-size: 0.46rem;
+    letter-spacing: 0.34em;
+    color: rgb(255 255 255 / 0.36);
+    white-space: nowrap;
+  }
+
+  .hero__facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+  }
+
+  .hero__fact {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.75rem;
+    padding-block: 0.62rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .hero__fact:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .hero__fact dt {
+    padding-top: 0.12rem;
+  }
+
+  .hero__fact dd {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-editorial);
+  }
+
+  .hero__dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 0.3rem 0.15rem;
+    border-radius: 50%;
+    background: var(--color-violet);
+  }
+
+  .hero__sep {
+    color: var(--color-dim);
+  }
+
+  .hero__stamp {
+    justify-self: end;
+    margin: 0;
+    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+    color: var(--color-soft);
+    transform: rotate(-3deg);
+  }
+
+  /* Footer rail + marquee ------------------------------------------- */
+  .hero__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .hero__foot-note {
+    font-size: 0.52rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .hero__scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding-block: 0.55rem;
+    color: var(--color-muted);
+    transition: color 0.25s ease;
+  }
+
+  .hero__scroll:hover,
+  .hero__scroll:focus-visible {
+    color: var(--color-violet);
+  }
+
+  .hero__scroll .mono {
+    font-size: 0.5rem;
+    letter-spacing: 0.24em;
+  }
+
+  .hero__scroll-line {
+    position: relative;
+    display: block;
+    width: 3.5rem;
+    height: 1px;
+    background: rgb(255 255 255 / 0.2);
+    overflow: hidden;
+  }
+
+  .hero__scroll-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-violet);
+    transform: translateX(-100%);
+    animation: hero-scroll 2.4s var(--ease-in-out-editorial) infinite;
+  }
+
+  @keyframes hero-scroll {
+    0% {
+      transform: translateX(-100%);
+    }
+    55%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .hero__marquee {
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.015);
+    padding-block: 0.7rem;
+  }
+
+  .hero__marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(1.2rem, 2.5vw, 2.4rem);
+    padding-right: clamp(1.2rem, 2.5vw, 2.4rem);
+  }
+
+  .hero__marquee-item .mono {
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    color: rgb(255 255 255 / 0.42);
+    white-space: nowrap;
+  }
+
+  .hero__marquee-star {
+    font-size: 0.6rem;
+    color: var(--color-violet);
+  }
+
+  /* Breakpoints ------------------------------------------------------ */
+  @media (min-width: 46rem) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 0.8fr);
+      align-items: end;
+    }
+  }
+
+  @media (max-width: 45.99rem) {
+    .hero__panel {
+      max-width: none;
+    }
+
+    .hero__portrait {
+      aspect-ratio: 5 / 4;
+    }
+
+    .hero__foot-note:last-child {
+      display: none;
+    }
+  }
+
+  @media (max-width: 25rem) {
+    .hero__meta-right {
+      display: none;
+    }
+
+    .hero__fact {
+      grid-template-columns: 4.5rem 1fr;
+    }
+
+    .hero__actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__scroll-line::after {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,165 @@
+---
+/**
+ * Projects. Contract: sections/Projects.astro · id "projects".
+ * Only visibility:'public' projects are provided by lib/content.
+ */
+import type { Lang } from '../../types/content.ts';
+import { getFeaturedProjects, getProjects } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+import ProjectCard from '../ui/ProjectCard.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const featured = getFeaturedProjects();
+const total = getProjects().length;
+const list = featured.length ? featured : getProjects();
+const es = lang === 'es';
+---
+
+<section id="projects" class="projects section" aria-labelledby="projects-title">
+  <div class="shell">
+    <div class="projects__head">
+      <SectionHeader
+        id="projects-title"
+        index="05"
+        kicker={es ? 'Trabajo' : 'Work'}
+        title={t('projects.title')}
+        layout="stack"
+      />
+      <div class="projects__aside" data-reveal>
+        <p class="projects__lead body-copy">
+          {
+            es
+              ? 'Trabajo público, documentado con problema, solución y decisiones técnicas. Los proyectos confidenciales nunca se publican.'
+              : 'Public work, documented with problem, solution and technical decisions. Confidential projects are never published.'
+          }
+        </p>
+        <p class="projects__count mono">
+          <span>{String(total).padStart(2, '0')}</span>
+          {es ? 'proyectos públicos' : 'public projects'}
+        </p>
+      </div>
+    </div>
+
+    {
+      list.length ? (
+        <div class="projects__grid">
+          {list.map((project, i) => (
+            <ProjectCard project={project} lang={lang} index={i + 1} />
+          ))}
+        </div>
+      ) : (
+        <div class="projects__empty surface" data-reveal>
+          <Icon name="boxes" size={26} />
+          <p class="projects__empty-title display-sm">{t('projects.empty')}</p>
+          <p class="projects__empty-body body-copy">
+            {es
+              ? 'El filtro de privacidad solo deja pasar proyectos marcados como públicos.'
+              : 'The privacy filter only lets through projects marked public.'}
+          </p>
+        </div>
+      )
+    }
+
+    <p class="projects__note mono" data-reveal>
+      <span aria-hidden="true">→</span>
+      {
+        es
+          ? 'Cada tarjeta enlaza a un caso de estudio con el detalle técnico.'
+          : 'Every card links to a case study with the technical detail.'
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .projects {
+    position: relative;
+  }
+
+  .projects__head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .projects__lead {
+    max-width: 42ch;
+  }
+
+  .projects__count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .projects__count span {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1;
+    color: var(--color-violet);
+  }
+
+  .projects__grid {
+    display: grid;
+    gap: clamp(1.2rem, 2.5vw, 2rem);
+  }
+
+  .projects__empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.8rem;
+    padding: clamp(1.6rem, 4vw, 3rem);
+    color: var(--color-violet);
+  }
+
+  .projects__empty-title {
+    max-width: 24ch;
+    color: var(--color-editorial);
+  }
+
+  .projects__empty-body {
+    max-width: 46ch;
+  }
+
+  .projects__note {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: clamp(1.5rem, 3vw, 2.2rem);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .projects__note span {
+    color: var(--color-violet);
+  }
+
+  @media (min-width: 48rem) {
+    .projects__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .projects__aside {
+      justify-self: end;
+      max-width: 32ch;
+      text-align: right;
+    }
+
+    .projects__grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    }
+  }
+</style>

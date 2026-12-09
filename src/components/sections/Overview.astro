@@ -1,0 +1,200 @@
+---
+/**
+ * Overview / expertise strip. Contract: sections/Overview.astro · id "overview".
+ */
+import type { Lang } from '../../types/content.ts';
+import { getFocusAreas } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const areas = getFocusAreas();
+const es = lang === 'es';
+---
+
+<section id="overview" class="overview section" aria-labelledby="overview-title">
+  <div class="shell">
+    <div class="overview__head">
+      <SectionHeader
+        id="overview-title"
+        index="01"
+        kicker={es ? 'Capacidades' : 'Capabilities'}
+        title={t('overview.title')}
+        layout="stack"
+      />
+      <p class="overview__lead body-copy" data-reveal>
+        {
+          es
+            ? 'Ocho frentes de trabajo que se conectan en un mismo producto: del dato a la interfaz, del modelo a la operación.'
+            : 'Eight work fronts that meet in a single product: from data to interface, from model to operation.'
+        }
+      </p>
+      <span class="overview__count mono" aria-hidden="true">
+        {String(areas.length).padStart(2, '0')} / {es ? 'ÁREAS' : 'AREAS'}
+      </span>
+    </div>
+
+    <ol class="overview__grid">
+      {
+        areas.map((area, i) => (
+          <li class="overview__item" data-reveal style={`--reveal-delay:${i * 45}ms`}>
+            <div class="overview__item-top">
+              <span class="overview__index mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="overview__icon">
+                <Icon name={area.icon} size={20} />
+              </span>
+            </div>
+            <h3 class="overview__title">{area.title[lang]}</h3>
+            <p class="overview__summary">{area.summary[lang]}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .overview {
+    position: relative;
+  }
+
+  .overview__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .overview__lead {
+    max-width: 44ch;
+  }
+
+  .overview__count {
+    align-self: start;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    color: var(--color-dim);
+  }
+
+  .overview__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    border-left: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .overview__item {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    min-height: 11rem;
+    padding: clamp(1.1rem, 2.2vw, 1.6rem);
+    border-right: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    background: transparent;
+    transition: background-color 0.4s var(--ease-out-editorial);
+  }
+
+  .overview__item::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    left: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-purple), var(--color-violet));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out-editorial);
+  }
+
+  .overview__item:hover {
+    background: rgb(255 255 255 / 0.025);
+  }
+
+  .overview__item:hover::after {
+    transform: scaleX(1);
+  }
+
+  .overview__item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .overview__index {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    color: var(--color-violet);
+  }
+
+  .overview__icon {
+    color: var(--color-muted);
+    transition: color 0.35s ease, transform 0.45s var(--ease-out-editorial);
+  }
+
+  .overview__item:hover .overview__icon {
+    color: var(--color-violet);
+    transform: translateY(-2px);
+  }
+
+  .overview__title {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    line-height: 1;
+    letter-spacing: 0.005em;
+  }
+
+  .overview__summary {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .overview__head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .overview__head :global(.section-head) {
+      grid-column: 1;
+    }
+
+    .overview__lead {
+      grid-column: 1;
+    }
+
+    .overview__count {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .overview__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .overview__lead {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .overview__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .overview__item {
+      min-height: 12.5rem;
+    }
+  }
+</style>

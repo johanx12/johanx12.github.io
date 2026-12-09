@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/sections/Hero.astro';
+import Overview from '../../components/sections/Overview.astro';
+import About from '../../components/sections/About.astro';
+import Services from '../../components/sections/Services.astro';
+import TechStack from '../../components/sections/TechStack.astro';
+import Projects from '../../components/sections/Projects.astro';
+import Experience from '../../components/sections/Experience.astro';
+import Process from '../../components/sections/Process.astro';
+import Philosophy from '../../components/sections/Philosophy.astro';
+import Contact from '../../components/sections/Contact.astro';
+import { langs } from '../../i18n/index.ts';
+import type { Lang } from '../../types/content.ts';
+
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+---
+<BaseLayout lang={lang} path="">
+  <Hero lang={lang} />
+  <Overview lang={lang} />
+  <About lang={lang} />
+  <Services lang={lang} />
+  <TechStack lang={lang} />
+  <Projects lang={lang} />
+  <Experience lang={lang} />
+  <Process lang={lang} />
+  <Philosophy lang={lang} />
+  <Contact lang={lang} />
+</BaseLayout>

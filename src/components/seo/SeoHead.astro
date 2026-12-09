@@ -1,0 +1,38 @@
+---
+import type { Lang } from '../../types/content.ts';
+import { getSeo } from '../../lib/content.ts';
+import { alternates, absolute, isIndexable, personJsonLd, jsonLdString } from '../../lib/seo.ts';
+import { localePath, assetPath } from '../../i18n/index.ts';
+
+interface Props { lang: Lang; title?: string; description?: string; path: string; noindex?: boolean; image?: string | null }
+const { lang, path, noindex = false, ...p } = Astro.props;
+const seo = getSeo();
+const site = Astro.site;
+const title = p.title ? `${p.title} | ${seo.siteName}` : seo.title[lang];
+const description = p.description ?? seo.description[lang];
+const canonical = absolute(site, localePath(lang, path));
+const image = p.image ?? seo.ogImage;
+const robots = noindex || !isIndexable(site) ? 'noindex, nofollow' : 'index, follow';
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robots} />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#09090B" />
+<link rel="canonical" href={canonical} />
+{alternates(site, path).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+<link rel="icon" href={assetPath('favicon.svg')} type="image/svg+xml" />
+<link rel="sitemap" href={assetPath('sitemap-index.xml')} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={seo.siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={seo.locale[lang]} />
+<meta property="og:locale:alternate" content={seo.locale[lang === 'es' ? 'en' : 'es']} />
+{image && <meta property="og:image" content={absolute(site, assetPath(image))} />}
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={jsonLdString(personJsonLd(site, lang))} />

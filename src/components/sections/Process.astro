@@ -1,0 +1,196 @@
+---
+/**
+ * Process. Contract: sections/Process.astro · id "process".
+ */
+import type { Lang } from '../../types/content.ts';
+import { getProcess } from '../../lib/content.ts';
+import { useT } from '../../i18n/index.ts';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const steps = getProcess();
+const es = lang === 'es';
+---
+
+<section id="process" class="process section" aria-labelledby="process-title">
+  <div class="shell">
+    <div class="process__head">
+      <SectionHeader
+        id="process-title"
+        index="07"
+        kicker={es ? 'Método' : 'Method'}
+        title={t('process.title')}
+        layout="stack"
+      />
+      <p class="process__lead body-copy" data-reveal>
+        {
+          es
+            ? 'Cinco fases cortas, repetibles y medibles. Iterar rápido sin sacrificar arquitectura ni accesibilidad.'
+            : 'Five short, repeatable, measurable phases. Iterate fast without sacrificing architecture or accessibility.'
+        }
+      </p>
+    </div>
+
+    <ol class="process__grid">
+      {
+        steps.map((step, i) => (
+          <li class="step" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+            <span class="step__ghost" aria-hidden="true">{String(step.order).padStart(2, '0')}</span>
+            <span class="step__node" aria-hidden="true">
+              <Icon name={step.icon} size={18} />
+            </span>
+            <span class="step__index mono">{String(step.order).padStart(2, '0')}</span>
+            <h3 class="step__title">{step.title[lang]}</h3>
+            <p class="step__desc">{step.description[lang]}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="process__foot mono" data-reveal>
+      <span aria-hidden="true">↻</span>
+      {es ? 'El proceso vuelve a empezar en cada iteración.' : 'The process restarts with every iteration.'}
+    </p>
+  </div>
+</section>
+
+<style>
+  .process {
+    position: relative;
+    border-top: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  .process__head {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .process__lead {
+    max-width: 40ch;
+  }
+
+  .process__grid {
+    position: relative;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+    padding: 1.4rem 1.1rem 1.6rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    overflow: hidden;
+    transition: background-color 0.4s var(--ease-out-editorial);
+  }
+
+  .step:hover {
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .step__ghost {
+    position: absolute;
+    top: 0.1rem;
+    right: 0.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 9vw, 6.5rem);
+    line-height: 0.7;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.08);
+    pointer-events: none;
+    user-select: none;
+    transition: -webkit-text-stroke-color 0.4s ease;
+  }
+
+  .step:hover .step__ghost {
+    -webkit-text-stroke-color: rgb(182 106 255 / 0.35);
+  }
+
+  .step__node {
+    display: inline-grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    place-items: center;
+    border: 1px solid rgb(182 106 255 / 0.4);
+    background: rgb(121 40 202 / 0.12);
+    color: var(--color-violet);
+    border-radius: 50%;
+  }
+
+  .step__index {
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+    color: var(--color-dim);
+  }
+
+  .step__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+    line-height: 1;
+  }
+
+  .step__desc {
+    max-width: 30ch;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  .process__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: clamp(1.5rem, 3vw, 2.2rem);
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+
+  .process__foot span {
+    color: var(--color-violet);
+    font-size: 0.8rem;
+  }
+
+  @media (min-width: 40rem) {
+    .process__head {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+    }
+
+    .process__lead {
+      justify-self: end;
+      text-align: right;
+    }
+
+    .process__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-left: 1px solid rgb(255 255 255 / 0.1);
+    }
+
+    .step {
+      border-right: 1px solid rgb(255 255 255 / 0.1);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .process__grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    }
+
+    .step {
+      border-bottom: 0;
+      min-height: 15rem;
+    }
+  }
+</style>
